@@ -55,6 +55,9 @@
             "App\\": "tests/Fixtures/Application/app/"
         }
     },
+    "archive": {
+        "exclude": ["/.env*", "/.agents", "/.github", "/.phpunit.cache", "/.phpstan.cache", "/.pest", "/vendor", "/tests", "/composer.lock", "/AGENTS.md", "/test.php", "/phpunit*.xml", "/phpstan.neon", "/rector.php", "/pint.json", "/peck.json"]
+    },
     "extra": {
         "laravel": {
             "providers": ["Sirius\\LaravelBuilder\\SiriusLaravelBuilderServiceProvider"]
@@ -101,6 +104,7 @@
         "test:generated": "@php tests/Acceptance/run.php",
         "test:generated-browser": "@php tests/Acceptance/run.php --browser",
         "test:deployment": "@php tests/Deployment/run.php",
+        "test:release": "@php tests/Deployment/run.php --release",
         "test:database": [
             "@php vendor/bin/pest --configuration=phpunit.database.xml --compact"
         ]

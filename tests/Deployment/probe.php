@@ -10,11 +10,13 @@ use App\Actions\Product\UpdateAction;
 use App\Models\Product;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Sirius\LaravelBuilder\Commands\MakeCrudCommand;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Process\Process;
 
 require __DIR__ . '/vendor/autoload.php';
 $app = require __DIR__ . '/bootstrap/app.php';
@@ -29,6 +31,31 @@ config([
     'livewire.component_layout'            => 'layout',
 ]);
 
+if ($argv[1] === 'publish') {
+    $kernel = $app->make(Kernel::class);
+    foreach (['sirius-builder-config', 'sirius-builder-stubs'] as $tag) {
+        if ($kernel->call('vendor:publish', ['--tag' => $tag]) !== 0) {
+            throw new RuntimeException($kernel->output());
+        }
+    }
+    $config = require config_path('sirius-builder.php');
+    $config['tests']['namespace'] = 'ReleaseCrud';
+    file_put_contents(config_path('sirius-builder.php'), '<?php return ' . var_export($config, true) . ';');
+    file_put_contents(base_path('stubs/sirius-builder/displays-fields.stub'), "\n// Release stub override\n", FILE_APPEND);
+    if ($kernel->call('sirius:skills:install', ['--agent' => ['codex'], '--no-interaction' => true]) !== 0
+        || !is_file(base_path('.agents/skills/sirius-ui-development/SKILL.md'))) {
+        throw new RuntimeException('Sirius UI skill installation failed.');
+    }
+    $skill = base_path('.agents/skills/sirius-ui-development/SKILL.md');
+    file_put_contents($skill, "\nCustom installation note\n", FILE_APPEND);
+    if ($kernel->call('sirius:skills:install', ['--agent' => ['codex'], '--no-interaction' => true]) === 0
+        || !str_contains(file_get_contents($skill), 'Custom installation note')) {
+        throw new RuntimeException('Customized skill was not preserved.');
+    }
+    echo "Publication passed.\n";
+    exit;
+}
+
 if ($argv[1] === 'generate') {
     $app->instance('env', 'testing');
     Schema::create('products', static function (Blueprint $table): void {
@@ -40,8 +67,8 @@ if ($argv[1] === 'generate') {
     });
 
     $wizard = new CommandTester(app(Kernel::class)->all()['make:crud']);
-    $wizard->setInputs(['CatalogItem', '', 'no', 'yes', '', 'text', '', '', '', 'no', 'no', 'no', 'no', 'pages', '', '', '', 'no', 'no', 'no', 'Generate']);
-    if ($wizard->execute(['--model' => 'Product']) !== 0 || !is_file(__DIR__ . '/app/Traits/DisplaysFields.php')) {
+    $wizard->setInputs(['Product', 'Product', 'CatalogItem', '', 'no', 'yes', '', 'text', '', '', '', 'no', 'no', 'no', 'no', 'pages', '', '', '', 'no', 'no', 'no', 'Generate']);
+    if ($wizard->execute([]) !== 0 || !is_file(__DIR__ . '/app/Traits/DisplaysFields.php')) {
         throw new RuntimeException($wizard->getDisplay());
     }
 
@@ -51,8 +78,39 @@ if ($argv[1] === 'generate') {
         throw new RuntimeException($wizard->getDisplay());
     }
 
+    if (in_array('--release', $argv, true)
+        && (!str_contains(file_get_contents(app_path('Traits/DisplaysFields.php')), '// Release stub override')
+            || !is_file(base_path('tests/Feature/ReleaseCrud/ProductTest.php')))) {
+        throw new RuntimeException('Generated files did not use the published overrides.');
+    }
+
+    if (in_array('--release', $argv, true)) {
+        foreach ([app_path(), base_path('routes'), lang_path(), base_path('tests')] as $path) {
+            foreach ((new Filesystem)->allFiles($path) as $file) {
+                if ($file->getExtension() === 'php') {
+                    (new Process([PHP_BINARY, '-l', $file->getPathname()]))->mustRun();
+                }
+            }
+        }
+    }
+
     echo "Development generation passed.\n";
     exit;
+}
+
+if ($argv[1] === 'cache') {
+    foreach (['config:cache', 'route:cache', 'view:cache'] as $task) {
+        $kernel = $app->make(Kernel::class);
+        if ($kernel->call($task) !== 0) {
+            throw new RuntimeException($kernel->output());
+        }
+    }
+    echo "Production cache passed.\n";
+    exit;
+}
+
+if (in_array('--release', $argv, true) && (!$app->configurationIsCached() || !$app->routesAreCached())) {
+    throw new RuntimeException('Production did not boot from cached routes and configuration.');
 }
 
 if (class_exists(MakeCrudCommand::class) || isset(app(Kernel::class)->all()['make:crud'])) {

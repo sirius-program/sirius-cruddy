@@ -7,20 +7,47 @@ use App\Livewire\Category\Create;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\View\Compilers\BladeCompiler;
 use Livewire\Component;
+use PhpParser\Node\Scalar\Int_;
+use PhpParser\Node\Stmt\Declare_;
+use PhpParser\ParserFactory;
+use Symfony\Component\Finder\Finder;
 use Tests\Support\ArchitectureRules;
 
-arch('package and representative classes use strict types')
-    ->expect(['Sirius\\LaravelBuilder', 'Tests\\Fixtures\\Package', 'Tests\\Fixtures\\Discovery', 'App'])
-    ->toUseStrictTypes();
+it('requires strict types in package and representative PHP files', function (): void {
+    $parser = (new ParserFactory)->createForHostVersion();
+    $roots = ['src', 'tests/Fixtures/Package', 'tests/Fixtures/Discovery', 'tests/Fixtures/Application/app'];
+    foreach ($roots as $root) {
+        foreach (Finder::create()->files()->name('*.php')->in(dirname(__DIR__, 2) . '/' . $root) as $file) {
+            $first = $parser->parse($file->getContents())[0] ?? null;
+            $strict = false;
+            foreach ($first instanceof Declare_ ? $first->declares : [] as $directive) {
+                if ($directive->key->toString() === 'strict_types' && $directive->value instanceof Int_ && $directive->value->value === 1) {
+                    $strict = true;
+                    break;
+                }
+            }
+            expect($strict)->toBeTrue($file->getPathname());
+        }
+    }
+});
 
-arch('actions expose a handle entry point and do not depend on Livewire')
-    ->expect('App\\Actions')
-    ->toHaveMethod('handle')
-    ->not->toUse('Livewire');
+it('requires a public handle on representative actions', function (): void {
+    $actions = Finder::create()->files()->name('*.php')->in(__DIR__ . '/../Fixtures/Application/app/Actions');
+    expect($actions->count())->toBeGreaterThan(0);
+    foreach ($actions as $file) {
+        $class = 'App\\Actions\\' . str_replace('/', '\\', substr($file->getRelativePathname(), 0, -4));
+        expect((new ReflectionMethod($class, 'handle'))->isPublic())->toBeTrue($class);
+    }
+});
 
-arch('generated components extend Livewire')
-    ->expect('App\\Livewire')
-    ->toExtend(Component::class);
+it('requires representative Livewire components to extend Component', function (): void {
+    $components = Finder::create()->files()->name('*.php')->in(__DIR__ . '/../Fixtures/Application/app/Livewire');
+    expect($components->count())->toBeGreaterThan(0);
+    foreach ($components as $file) {
+        $class = 'App\\Livewire\\' . str_replace('/', '\\', substr($file->getRelativePathname(), 0, -4));
+        expect(is_subclass_of($class, Component::class))->toBeTrue($class);
+    }
+});
 
 it('checks real production and representative source files against layer boundaries', function (): void {
     $files = new Filesystem;

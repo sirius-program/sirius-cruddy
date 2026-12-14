@@ -1,1 +1,11 @@
 * text=auto eol=lf
+/.agents export-ignore
+/.github export-ignore
+/tests export-ignore
+/AGENTS.md export-ignore
+/test.php export-ignore
+/phpunit*.xml export-ignore
+/phpstan.neon export-ignore
+/rector.php export-ignore
+/pint.json export-ignore
+/peck.json export-ignore
