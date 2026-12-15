@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-use App\Actions\Category\CreateCategory;
-use App\Livewire\Category\Create;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\View\Compilers\BladeCompiler;
 use Livewire\Component;
@@ -68,8 +66,6 @@ it('checks real production and representative source files against layer boundar
     }
 
     expect($checked)->toBeGreaterThanOrEqual(6);
-    expect(class_exists(CreateCategory::class))->toBeTrue();
-    expect(class_exists(Create::class))->toBeTrue();
 });
 
 it('checks compiled Blade so directives cannot hide database access', function (): void {
@@ -81,5 +77,18 @@ it('checks compiled Blade so directives cannot hide database access', function (
 
     foreach ($views as $view) {
         expect(ArchitectureRules::violations($compiler->compileString($view->getContents()), 'Views'))->toBe([]);
+    }
+});
+
+it('keeps generated traits independent of undeclared host constants', function (): void {
+    $pattern = '/\b(?:self|static)::[A-Z][A-Z0-9_]*\b/';
+    expect('return self::MODEL;')->toMatch($pattern);
+
+    foreach (Finder::create()->files()->name('*.stub')->in(dirname(__DIR__, 2) . '/stubs') as $file) {
+        $source = $file->getContents();
+        if (preg_match('/^trait /m', $source)) {
+            expect($source)->not->toMatch($pattern)
+                ->and($source)->not->toContain('constant(', 'defined(');
+        }
     }
 });

@@ -25,7 +25,7 @@ it('loads package defaults and respects application configuration overrides', fu
         ->and(config('sirius-builder.routes.middleware'))->toBe(['auth']);
 
     config()->set('sirius-builder.routes', ['prefix' => 'admin', 'name_prefix' => 'admin.', 'middleware' => ['auth', 'verified']]);
-    (new SiriusLaravelBuilderServiceProvider($this->app))->register();
+    app()->getProvider(SiriusLaravelBuilderServiceProvider::class)->register();
 
     expect(config('sirius-builder.routes.prefix'))->toBe('admin')
         ->and(config('sirius-builder.routes.middleware'))->toBe(['auth', 'verified'])

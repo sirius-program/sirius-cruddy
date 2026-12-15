@@ -9,7 +9,6 @@ use Sirius\LaravelBuilder\Definitions\FieldType;
 use Sirius\LaravelBuilder\Definitions\Layout;
 use Sirius\LaravelBuilder\Definitions\Operation;
 use Sirius\LaravelBuilder\Definitions\ResourceDefinition;
-use Sirius\LaravelBuilder\Support\ResourceNamer;
 
 final readonly class ReadRenderer
 {
@@ -32,46 +31,34 @@ final readonly class ReadRenderer
         $model = '\\' . $this->resource->model->className;
         $query = $model . '::query()';
 
-        $members = ["\n    public function mount(?string \$id = null, ?string \$recordLabel = null): void\n    {\n        parent::mount(\$id ?? " . var_export($this->feedbackId('table'), true) . ', $recordLabel ?? ' . var_export($this->resourceLabel(true), true) . ");\n    }"];
+        $members = [];
         if ($this->resource->model->softDeletes) {
             $query = "match (\$this->filters['trash'] ?? '') {\n            '' => $model::withTrashed(),\n            '1' => $model::onlyTrashed(),\n            default => $model::withoutTrashed(),\n        }";
         }
 
+        $bulk = '';
         if ($this->mutations() !== []) {
-            $members[] = $stubs->render('table-bulk', [
-                'model'       => $model,
-                'bulk_view'   => var_export($this->resource->identity->viewName . '.bulk-actions', true),
-                'bulk_action' => '\\' . $this->resource->identity->actionNamespace . '\\BulkAction',
-                'scope'       => $this->resource->model->softDeletes ? 'withTrashed()' : 'query()',
-                'eligibility' => $this->resource->model->softDeletes ? '$operation === \\App\\Enums\\Operation::Delete ? !$row->trashed() : $row->trashed()' : 'true',
-                'permission'  => $this->resource->policy->enforce ? ' && \\Illuminate\\Support\\Facades\\Gate::allows($operation, $row)' : '',
-                'operations'  => '[' . implode(', ', array_map(static fn (string $ability): string => ('\\App\\Enums\\Operation::' . Str::pascal($ability)), array_keys($this->mutations()))) . ']',
-            ]);
+            $bulk = "    use \\App\\Traits\\HandlesRowActions;\n";
+            $actions = [];
+
+            foreach ($this->mutations() as $ability => $action) {
+                $bulk .= "    use \\App\\Traits\\Default{$action};\n";
+                $actions[] = '            \\App\\Enums\\Operation::' . Str::pascal($ability) . '->value => \\' . $this->resource->identity->actionNamespace . "\\{$action}::class,";
+            }
+
+            $bulk .= "    use \\App\\Traits\\DefaultBulkActions;\n";
+            $members[] = rtrim($stubs->render('table-bulk', [
+                'resource'       => var_export(Str::slug(str_replace('\\', '-', $this->resource->identity->name)), true),
+                'row_actions'    => implode("\n", $actions),
+                'bulk_view'      => var_export($this->resource->identity->viewName . '.bulk-actions', true),
+                'bulk_action'    => '\\' . $this->resource->identity->actionNamespace . '\\BulkAction',
+                'soft_deletes'   => $this->resource->model->softDeletes ? "\n    protected function usesSoftDeletes(): bool\n    {\n        return true;\n    }\n" : '',
+                'enforce_policy' => var_export($this->resource->policy->enforce, true),
+                'operations'     => '[' . implode(', ', array_map(static fn (string $ability): string => ('\\App\\Enums\\Operation::' . Str::pascal($ability)), array_keys($this->mutations()))) . ']',
+            ]));
         }
 
-        foreach ($this->mutations() as $ability => $action) {
-            $class = '\\' . $this->resource->identity->actionNamespace . '\\' . $action;
-            $success = var_export($this->feedbackId($ability), true);
-            $failure = var_export($this->feedbackId('failure'), true);
-            $confirmation = var_export($this->feedbackId($ability . '-confirm') . '-', true);
-            $members[] = <<<PHP
-
-    public function {$ability}(int|string \$key): void
-    {
-        try {
-            app({$class}::class)->handle(\$key);
-        } catch (\\Throwable \$exception) {
-            report(\$exception);
-            \$this->dispatch('dialog:show', id: {$failure});
-
-            return;
-        }
-
-        \$this->dispatch('dialog:hide', id: {$confirmation} . bin2hex((string) \$key));
-        \$this->dispatch('toast:show', id: {$success});
-    }
-PHP;
-        }
+        $members[] = "    public function mount(?string \$id = null, ?string \$recordLabel = null): void\n    {\n        parent::mount(\$id ?? " . var_export($this->feedbackId('table'), true) . ', $recordLabel ?? ' . var_export($this->resourceLabel(true), true) . ");\n    }";
 
         return $stubs->render('table', [
             'namespace'    => $this->resource->identity->livewireNamespace,
@@ -79,9 +66,9 @@ PHP;
             'fields'       => $this->arrayLiteral($this->fields()),
             'guard'        => $this->resource->policy->enforce ? '\Illuminate\Support\Facades\Gate::authorize(\'viewAny\', ' . $model . '::class);' : '',
             'query'        => $query,
-            'members'      => implode("\n", $members),
+            'members'      => implode("\n\n", $members),
             'actions_view' => var_export($this->resource->identity->viewName . '.row-actions', true),
-            'boolean_view' => var_export($this->resource->identity->viewName . '.boolean-badge', true),
+            'bulk'         => $bulk,
         ]);
     }
 
@@ -148,23 +135,6 @@ PHP;
         $lines[] = $indent . ']';
 
         return implode("\n", $lines);
-    }
-
-    public function detailMembers(bool $dialog): string
-    {
-        $subject = '$' . ResourceNamer::parameterName($this->resource->identity->name);
-
-        $model = '\\' . $this->resource->model->className;
-        $query = $model . ($this->resource->model->softDeletes ? '::withTrashed()' : '::query()');
-        $guard = $this->resource->policy->enforce ? "\n        \\Illuminate\\Support\\Facades\\Gate::authorize('view', {$subject});" : '';
-        $members = "\n\n    #[\\Livewire\\Attributes\\Locked]\n    public int|string|null \$detailKey = null;";
-
-        if ($dialog) {
-            $members .= "\n\n    public function showDetail(int|string \$key): void\n    {\n        \$this->detailKey = \$key;\n    }";
-            $members .= "\n\n    public function closeDetail(): void\n    {\n        \$this->detailKey = null;\n    }";
-        }
-
-        return $members . "\n\n    #[\\Livewire\\Attributes\\Computed]\n    public function details(): array\n    {\n        {$subject} = " . $query . '->findOrFail($this->detailKey);' . $guard . "\n\n        return self::displayDetails({$subject}, ResourceTable::FIELDS);\n    }";
     }
 
     /** @return array<string, list<string>> */

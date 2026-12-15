@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Traits;
+
+use App\Enums\Operation;
+use Throwable;
+
+/**
+ * @mixin \Sirius\Ui\Livewire\Table
+ */
+trait HandlesRowActions
+{
+    abstract protected function resourceName(): string;
+
+    /** @return array<string, class-string> */
+    abstract protected function rowActsClass(): array;
+
+    protected function executeRowAction(Operation $operation, int|string $key): void
+    {
+        try {
+            app($this->rowActsClass()[$operation->value])->handle($key);
+        } catch (Throwable $exception) {
+            report($exception);
+            $this->dispatch('dialog:show', id: $this->resourceName() . '-failure');
+
+            return;
+        }
+
+        $this->removeSelection([$key]);
+        $id = $this->resourceName() . '-' . $operation->value;
+        $this->dispatch('dialog:hide', id: $id . '-confirm-' . bin2hex((string) $key));
+        $this->dispatch('toast:show', id: $id);
+    }
+}

@@ -1,0 +1,108 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Traits;
+
+use Closure;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+/**
+ * @mixin \Livewire\Component
+ * @property ?string $formMode
+ * @property int|string|null $resourceKey
+ */
+trait DefaultForm
+{
+    abstract protected function resourceName(): string;
+
+    abstract protected function rules(): array;
+
+    protected function confirmations(): array
+    {
+        return [];
+    }
+
+    protected function usesDialogs(): bool
+    {
+        return false;
+    }
+
+    protected function indexRoute(): string
+    {
+        return $this->resourceName() . '.index';
+    }
+
+    public ?array $form = null;
+
+    public function closeForm(): void
+    {
+        if (isset($this->resourceKey)) {
+            $this->resourceKey = null;
+        }
+
+        $this->formMode = null;
+        $this->form = null;
+        $this->resetValidation();
+    }
+
+    public function updatedForm(mixed $value, ?string $field = null): void
+    {
+        if ($field === null) {
+            $this->validateForm();
+
+            return;
+        }
+
+        $this->validateOnly('form.' . ($this->confirmations()[$field] ?? $field));
+    }
+
+    public function validateForm(): void
+    {
+        if ($this->rules() !== []) {
+            $this->validate();
+        }
+    }
+
+    protected function submitForm(string $mode, Closure $save): void
+    {
+        if ($this->usesDialogs()) {
+            abort_unless($this->formMode === $mode, 403);
+        }
+
+        $this->validateForm();
+
+        try {
+            $save();
+        } catch (ValidationException $exception) {
+            foreach ($exception->errors() as $field => $messages) {
+                foreach ($messages as $message) {
+                    $this->addError('form.' . $field, $message);
+                }
+            }
+
+            return;
+        } catch (AuthorizationException $exception) {
+            throw $exception;
+        } catch (Throwable $exception) {
+            report($exception);
+            $this->dispatch('dialog:show', id: $this->resourceName() . '-write-failure');
+
+            return;
+        }
+
+        if (!$this->usesDialogs()) {
+            session()->flash($this->resourceName() . '-saved', $mode);
+            $this->redirectRoute($this->indexRoute(), navigate: true);
+
+            return;
+        }
+
+        $this->closeForm();
+        $this->dispatch('dialog:hide', id: $this->resourceName() . '-form');
+        $this->dispatch('table:refresh.' . $this->resourceName() . '-table');
+        $this->dispatch('toast:show', id: $this->resourceName() . '-' . $mode);
+    }
+}

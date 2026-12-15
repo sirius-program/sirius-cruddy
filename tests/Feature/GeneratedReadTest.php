@@ -68,7 +68,13 @@ it('loads scoped index and detail without generating any mutations', function (L
     $resource = new ResourceDefinition($definition, $identity, new OperationSelection(true, []), $layout, fields: array_column($plans, 'field'), fieldPlans: $plans);
     $manifest = (new ResourceArtifacts)->plan($resource, 'slug', false, false);
     expect($manifest->files)->not->toHaveKey($identity->viewPath . '/row-number.blade.php')
+        ->not->toHaveKey($identity->viewPath . '/boolean-badge.blade.php')
+        ->toHaveKey('app/Traits/DefaultShowAction.php')
+        ->not->toHaveKey('app/Traits/DefaultForm.php')
+        ->not->toHaveKey('app/Traits/HandlesRowActions.php')
+        ->not->toHaveKey('app/Traits/DefaultBulkActions.php')
         ->not->toHaveKey($identity->viewPath . '/table-layout.blade.php');
+
     (new ArtifactWriter)->apply($manifest);
 
     $alias = $layout === Layout::Pages ? 'user' : 'admin.product-category';
@@ -78,6 +84,9 @@ it('loads scoped index and detail without generating any mutations', function (L
     $tableSource = file_get_contents(app_path('Livewire/' . str_replace('\\', '/', $identity->name) . '/ResourceTable.php'));
 
     expect(file_get_contents(app_path('Traits/DefaultTableColumns.php')))->toContain('new RowNumberColumn(', "new Column('_actions',")->not->toContain('presentationKey');
+
+    expect($tableSource)->toContain('protected function rowActsView(): string')
+        ->not->toContain('function rowActsClass(', 'function bulkActClass(');
 
     expect(str_replace("\r\n", "\n", $tableSource))->toContain(str_replace("\r\n", "\n", <<<'PHP'
     public const array FIELDS = [
@@ -90,6 +99,23 @@ it('loads scoped index and detail without generating any mutations', function (L
 PHP));
 
     loadGeneratedTableDefaults();
+
+    if ($layout === Layout::Pages) {
+        // Exercise a local override without changing the shared trait or exposing the alias.
+        $file = app_path('Livewire/User/ShowPage.php');
+        $override = <<<'PHP'
+                    closeDetail as private;
+                    details as protected defaultDetails;
+                }
+
+                #[\Livewire\Attributes\Computed]
+                public function details(): array
+                {
+                    return [...$this->defaultDetails(), ['label' => 'Custom field', 'value' => 'Local override']];
+                }
+            PHP;
+        file_put_contents($file, preg_replace('/^ +closeDetail as private;\s*}/m', $override, file_get_contents($file)));
+    }
 
     foreach (glob(app_path('Livewire/' . str_replace('\\', '/', $identity->name) . '/*.php')) as $classFile) {
         require $classFile;
@@ -187,8 +213,12 @@ PHP));
     Livewire::test($table)->call('sortBy', 'internal')->assertStatus(422);
 
     if ($layout === Layout::Pages) {
+        foreach (['showDetail', 'closeDetail'] as $method) {
+            expect((new ReflectionMethod($identity->livewireNamespace . '\\ShowPage', $method))->isPrivate())->toBeTrue();
+        }
+
         $show = $identity->routes->namePrefix . 'show';
-        $this->get(route($show, 'entry-1'))->assertOk()->assertSee('Product 01')->assertSee('19.90')->assertDontSee('internal-value');
+        $this->get(route($show, 'entry-1'))->assertOk()->assertSee('Product 01')->assertSee('19.90')->assertSee('Local override')->assertDontSee('internal-value');
         $this->get(route($show, 'entry-12'))->assertForbidden();
         $this->get(route($show, 'entry-13'))->assertOk();
         $this->get(route($show, 'entry-14'))->assertNotFound();

@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Traits;
+
+use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
+
+trait DefaultShowAction
+{
+    /** @return class-string<\Illuminate\Database\Eloquent\Model> */
+    abstract protected function modelClass(): string;
+
+    abstract protected function enforcesPolicy(): bool;
+
+    abstract protected function fields(): array;
+
+    abstract private static function displayDetails(\Illuminate\Database\Eloquent\Model $row, array $fields): array;
+
+    protected function usesSoftDeletes(): bool
+    {
+        return false;
+    }
+
+    #[Locked]
+    public int|string|null $detailKey = null;
+
+    public function showDetail(int|string $key): void
+    {
+        $this->detailKey = $key;
+    }
+
+    public function closeDetail(): void
+    {
+        $this->detailKey = null;
+    }
+
+    #[Computed]
+    public function details(): array
+    {
+        $query = $this->modelClass()::query();
+        if ($this->usesSoftDeletes()) {
+            $query->withTrashed();
+        }
+
+        $resource = $query->findOrFail($this->detailKey);
+        if ($this->enforcesPolicy()) {
+            Gate::authorize('view', $resource);
+        }
+
+        return self::displayDetails($resource, $this->fields());
+    }
+}

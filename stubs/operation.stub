@@ -30,7 +30,7 @@ enum Operation: string
         };
     }
 
-    public function buttonVariant(): string
+    public function variant(): string
     {
         return match ($this) {
             self::Create => 'primary',

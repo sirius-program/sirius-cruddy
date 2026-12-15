@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Enums;
 
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\HtmlString;
+
 enum YesNo: int
 {
     case No = 0;
@@ -14,9 +17,17 @@ enum YesNo: int
         return __($this->name);
     }
 
-    public function buttonVariant(): string
+    public function variant(): string
     {
         return $this === self::Yes ? 'success' : 'danger';
+    }
+
+    public function badge(): HtmlString
+    {
+        return new HtmlString(Blade::render(
+            '<x-%{namespace}%::badge :variant="$status->variant()" size="sm">{{ $status->translatableLabel() }}</x-%{namespace}%::badge>',
+            ['status' => $this],
+        ));
     }
 
     public static function options(): array

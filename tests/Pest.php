@@ -31,10 +31,15 @@ function prepareWizardModel(array $fillable = [], array $guarded = []): string
 
 function loadGeneratedTableDefaults(): void
 {
-    foreach (['Traits/DisplaysFields', 'Traits/DefaultTableColumns', 'Traits/DefaultTableFilters', 'Enums/YesNo', 'Enums/Operation'] as $path) {
-        $class = 'App\\' . str_replace('/', '\\', $path);
-        if (!trait_exists($class) && !enum_exists($class)) {
-            require app_path($path . '.php');
+    foreach (glob(app_path('Traits/*.php')) as $file) {
+        if (!trait_exists('App\\Traits\\' . basename($file, '.php'))) {
+            require $file;
+        }
+    }
+
+    foreach (['YesNo', 'Operation'] as $enum) {
+        if (!enum_exists('App\\Enums\\' . $enum)) {
+            require app_path('Enums/' . $enum . '.php');
         }
     }
 }

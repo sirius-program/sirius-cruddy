@@ -86,13 +86,25 @@ final readonly class ResourceArtifacts
         $forms = new FormRenderer($resource, $this->fields);
 
         $sharedFiles = [
+            'Traits/DefaultShowAction'   => 'default-show-action',
             'Traits/DisplaysFields'      => 'displays-fields',
             'Traits/DefaultTableColumns' => 'default-table-columns',
             'Traits/DefaultTableFilters' => 'default-table-filters',
             'Enums/YesNo'                => 'yes-no',
             'Enums/Operation'            => 'operation',
         ];
+
+        if ($create || $update) {
+            $sharedFiles['Traits/DefaultForm'] = 'default-form';
+        }
+
+        foreach ($resource->operations->selected as $operation) {
+            $sharedFiles['Traits/Default' . Str::studly($operation->value) . 'Action'] = 'default-' . $operation->value . '-action';
+        }
+
         if ($read->mutations() !== []) {
+            $sharedFiles['Traits/HandlesRowActions'] = 'handles-row-actions';
+            $sharedFiles['Traits/DefaultBulkActions'] = 'default-bulk-actions';
             $sharedFiles['Traits/ResolvesActionModels'] = 'resolves-action-models';
         }
 
@@ -100,7 +112,7 @@ final readonly class ResourceArtifacts
             $file = 'app/' . $shared . '.php';
 
             if ($manifest->read($file) === null) {
-                $manifest->add($file, $this->stubs->render($stub, []), null);
+                $manifest->add($file, $this->stubs->render($stub, $stub === 'yes-no' ? ['namespace' => config('sirius-ui.namespace.blade', 'sirius')] : []), null);
             } else {
                 $manifest->warnings[] = __('Using the existing :file. Publish the sirius-builder-stubs tag and compare :stub before merging changes.', [
                     'file' => $file,
@@ -128,12 +140,6 @@ final readonly class ResourceArtifacts
 
             $this->file($manifest, $id->viewPath . '/bulk-actions.blade.php', $this->stubs->render('bulk-actions', ['namespace' => config('sirius-ui.namespace.blade', 'sirius')]));
         }
-        foreach ($resource->fieldPlans as $plan) {
-            if ($plan->field->type === FieldType::Boolean) {
-                $this->file($manifest, $id->viewPath . '/boolean-badge.blade.php', $this->stubs->render('boolean-badge', ['namespace' => config('sirius-ui.namespace.blade', 'sirius')]));
-                break;
-            }
-        }
         $this->file($manifest, $id->viewPath . '/row-actions.blade.php', $read->rowActions());
 
         foreach ($pages as $page => $suffix) {
@@ -146,43 +152,96 @@ final readonly class ResourceArtifacts
             $ability = ['index' => 'viewAny', 'create' => 'create', 'show' => 'view', 'edit' => 'update'][$page];
             $guard = $resource->policy->enforce ? '\\Illuminate\\Support\\Facades\\Gate::authorize(' . var_export($ability, true) . ', ' . ($record ? $subject : $model . '::class') . ');' : '';
 
-            $mountBody = $guard;
-            if ($page === 'show') {
-                $mountBody .= "\n        \$this->detailKey = {$subject}->getKey();";
-            } elseif ($page === 'edit') {
-                $mountBody .= "\n        \$this->{$parameter}Key = {$subject}->getKey();\n        \$this->fillForm({$subject});";
+            $dialog = $page === 'index' && $resource->layout === Layout::Dialogs;
+            $canCreate = $page === 'create' || ($dialog && $create);
+            $canUpdate = $page === 'edit' || ($dialog && $update);
+            $show = $dialog || $page === 'show';
+            $traits = [];
+            $settings = [];
+            $properties = [];
+            $mountLines = $guard === '' ? [] : [$guard];
+
+            if ($show || $canUpdate) {
+                $traits[] = 'use \App\Traits\DisplaysFields;';
             }
 
-            $dialog = $page === 'index' && $resource->layout === Layout::Dialogs;
-            $formProperty = $dialog ? 'public ?array $form = null;' : 'public array $form = ' . ($page === 'create' ? $forms->createDefaults() : '[]') . ';';
-            $members = $formProperty . "\n\n    public function mount(" . $mount . "): void\n    {\n        " . $mountBody . "\n    }";
+            if ($show || $canCreate || $canUpdate) {
+                $settings['modelClass(): string'] = $model . '::class';
+                $settings['enforcesPolicy(): bool'] = var_export($resource->policy->enforce, true);
+            }
 
-            if (in_array($page, ['create', 'edit'], true) || ($dialog && ($create || $update))) {
+            if ($show) {
+                $traits[] = $dialog ? 'use \App\Traits\DefaultShowAction;'
+                    : "use \\App\\Traits\\DefaultShowAction {\n        showDetail as private;\n        closeDetail as private;\n    }";
+                $settings['fields(): array'] = 'ResourceTable::FIELDS';
+
+                if ($resource->model->softDeletes) {
+                    $settings['usesSoftDeletes(): bool'] = 'true';
+                }
+
+                if (!$dialog) {
+                    $mountLines[] = "\$this->detailKey = {$subject}->getKey();";
+                }
+            }
+
+            $members = '';
+            if ($canCreate || $canUpdate) {
+                $traits[] = $dialog ? 'use \App\Traits\DefaultForm;' : 'use \App\Traits\DefaultForm { \App\Traits\DefaultForm::closeForm as private; }';
+                $resourceName = Str::slug(str_replace('\\', '-', $id->name));
+                $settings['resourceName(): string'] = var_export($resourceName, true);
+
+                if ($dialog) {
+                    $settings['usesDialogs(): bool'] = 'true';
+                    $properties[] = "#[\\Livewire\\Attributes\\Locked]\n    public ?string \$formMode = null;";
+                    $properties[] = "#[\\Livewire\\Attributes\\Locked]\n    public int \$formCycle = 0;";
+                } elseif ($id->routes->namePrefix !== $resourceName . '.') {
+                    $settings['indexRoute(): string'] = var_export($id->routes->namePrefix . 'index', true);
+                }
+
+                if ($canCreate) {
+                    $traits[] = $dialog ? 'use \App\Traits\DefaultCreateAction;' : 'use \App\Traits\DefaultCreateAction { openCreate as private; }';
+                    $settings['createActionClass(): string'] = '\\' . $id->actionNamespace . '\CreateAction::class';
+                    $defaults = $forms->createDefaults();
+                    if ($defaults !== '[]') {
+                        $settings['createDefaults(): array'] = $defaults;
+                    }
+
+                    if (!$dialog) {
+                        $mountLines[] = '$this->form = $this->createDefaults();';
+                    }
+                }
+
+                if ($canUpdate) {
+                    $traits[] = $dialog ? 'use \App\Traits\DefaultUpdateAction;' : 'use \App\Traits\DefaultUpdateAction { openUpdate as private; }';
+                    $settings['updateActionClass(): string'] = '\\' . $id->actionNamespace . '\UpdateAction::class';
+                    if (!$dialog) {
+                        $mountLines[] = "\$this->resourceKey = {$subject}->getKey();";
+                        $mountLines[] = "\$this->fillForm({$subject});";
+                    }
+                }
+
                 $validation = '\\' . ValidationRenderer::className($resource);
 
                 $rules = $dialog ? ['if ($this->formMode === null) {', '    return [];', '}', ''] : [];
-                if ($page === 'edit' || ($dialog && $update)) {
-                    $members = "#[\\Livewire\\Attributes\\Locked]\n    public int|string|null \${$parameter}Key = null;\n\n    " . $members;
 
-                    if ($page === 'edit') {
-                        $members = "use \\App\\Traits\\DisplaysFields;\n\n    " . $members;
-                    }
+                if ($canUpdate) {
+                    $rules[] = 'if ($this->resourceKey !== null) {';
+                    $rules[] = '    ' . $subject . ' = ' . $model . '::query()->findOrFail($this->resourceKey);';
 
-                    $rules[] = 'if ($this->' . $parameter . 'Key !== null) {';
-                    $rules[] = '    ' . $subject . ' = ' . $model . "::query()->findOrFail(\$this->{$parameter}Key);";
                     if ($resource->policy->enforce) {
                         $rules[] = "    \\Illuminate\\Support\\Facades\\Gate::authorize('update', {$subject});";
                     }
+
                     $rules[] = '    return ' . $validation . "::updateRules({$subject}, \$this->form, 'form.');";
                     $rules[] = '}';
                     $rules[] = '';
                 }
 
-                if ($resource->policy->enforce && ($page === 'create' || ($dialog && $create))) {
+                if ($resource->policy->enforce && $canCreate) {
                     $rules[] = "\\Illuminate\\Support\\Facades\\Gate::authorize('create', {$model}::class);";
                 }
 
-                $rules[] = $page === 'create' || ($dialog && $create)
+                $rules[] = $canCreate
                     ? 'return ' . $validation . '::createRules(new ' . $model . ", \$this->form, 'form.');"
                     : 'return [];';
 
@@ -198,15 +257,23 @@ final readonly class ResourceArtifacts
                     }
                 }
 
-                $target = $confirmations === [] ? '$field' : '([' . implode(', ', $confirmations) . '][$field] ?? $field)';
-                $members .= "\n\n    public function updatedForm(mixed \$value, ?string \$field = null): void\n    {\n        if (\$field === null) {\n            \$this->validateForm();\n            return;\n        }\n\n        \$this->validateOnly('form.' . " . $target . ");\n    }\n";
-                $members .= "\n\n    public function validateForm(): void\n    {\n        if (\$this->rules() !== []) {\n            \$this->validate();\n        }\n    }";
-                $members .= $forms->members($page);
+                if ($confirmations !== []) {
+                    $settings['confirmations(): array'] = '[' . implode(', ', $confirmations) . ']';
+                }
+
+                if ($canUpdate) {
+                    $members .= "\n\n    " . $forms->prefill($subject);
+                }
             }
 
-            if ($dialog || $page === 'show') {
-                $members = "use \\App\\Traits\\DisplaysFields;\n\n    " . $members . $read->detailMembers($dialog);
+            $parts = [implode("\n    ", $traits), ...$properties];
+            foreach ($settings as $signature => $value) {
+                $doc = $signature === 'modelClass(): string' ? "/** @return class-string<\\Illuminate\\Database\\Eloquent\\Model> */\n    " : '';
+                $parts[] = $doc . "protected function {$signature}\n    {\n        return {$value};\n    }";
             }
+
+            $parts[] = "public function mount({$mount}): void\n    {\n        " . implode("\n        ", $mountLines) . "\n    }";
+            $members = implode("\n\n    ", array_filter($parts)) . $members;
 
             $this->file(
                 $manifest,

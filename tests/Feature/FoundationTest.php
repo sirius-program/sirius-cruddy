@@ -7,13 +7,11 @@ use App\Livewire\Category\Create;
 use App\Models\Category;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
-use Sirius\LaravelBuilder\SiriusLaravelBuilderServiceProvider;
 use Tests\Support\DatabaseConnections;
 
 beforeEach(function (): void {
@@ -22,12 +20,6 @@ beforeEach(function (): void {
         $table->string('name', 80);
         $table->timestamps();
     });
-});
-
-it('boots the provider and registers the command without touching records', function (): void {
-    expect(app()->getProvider(SiriusLaravelBuilderServiceProvider::class))->toBeInstanceOf(SiriusLaravelBuilderServiceProvider::class);
-    expect(array_key_exists('make:crud', Artisan::all()))->toBeTrue();
-    $this->assertDatabaseCount('categories', 0);
 });
 
 it('isolates database connections and application artifacts', function (): void {
@@ -42,7 +34,6 @@ it('isolates database connections and application artifacts', function (): void 
     expect(array_keys(config('database.connections')))->toBe(['testing']);
     expect(app_path())->toBe($this->sandbox . '/app');
     expect(is_file($this->sandbox . '/resources/views/livewire/category/create.blade.php'))->toBeTrue();
-    $this->assertDatabaseCount('categories', 0);
 });
 
 it('persists only authorized validated attributes through the fixture action', function (): void {

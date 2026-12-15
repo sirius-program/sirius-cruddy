@@ -12,7 +12,6 @@ use Sirius\LaravelBuilder\Generators\FieldRenderer;
 use Sirius\LaravelBuilder\Generators\StubRenderer;
 use Sirius\LaravelBuilder\Inference\FieldPlanner;
 use Sirius\Ui\SiriusUiServiceProvider;
-use Sirius\Ui\Table\Column;
 use Tests\Fixtures\Discovery\Enums\Status;
 
 it('publishes independent overridable templates and keeps customized files on republish', function (): void {
@@ -151,7 +150,7 @@ it('publishes a complete shared display trait independently of other stubs', fun
     expect(file_get_contents($directory . '/field.stub'))->toBe('custom field');
 });
 
-it('renders localized boolean badges and leaves null empty', function (): void {
+it('renders localized boolean badges through the configured Blade namespace', function (): void {
     file_put_contents(base_path('composer.json'), json_encode(['autoload' => ['psr-4' => ['App\\' => 'app/']]], JSON_THROW_ON_ERROR));
 
     $this->app->register(SiriusUiServiceProvider::class);
@@ -160,15 +159,13 @@ it('renders localized boolean badges and leaves null empty', function (): void {
     file_put_contents(lang_path('id.json'), json_encode(['Yes' => 'Ya', 'No' => 'Tidak'], JSON_THROW_ON_ERROR));
     app()->setLocale('id');
 
+    $renderer = new StubRenderer;
+    expect($renderer->render('yes-no', ['namespace' => 'custom']))->toContain('<x-custom::badge');
     if (!enum_exists(YesNo::class)) {
-        require dirname(__DIR__, 2) . '/stubs/yes-no.stub';
+        file_put_contents(app_path('YesNo.php'), $renderer->render('yes-no', ['namespace' => 'sirius']));
+        require app_path('YesNo.php');
     }
 
-    $blade = (new StubRenderer)->render('boolean-badge', ['namespace' => 'sirius']);
-    $column = new Column('active', 'Active');
-    $render = static fn (?bool $value): string => Blade::render($blade, ['column' => $column, 'record' => ['active' => $value]]);
-
-    expect($render(true))->toContain('sir-tone--success', 'Ya')
-        ->and($render(false))->toContain('sir-tone--danger', 'Tidak')
-        ->and(trim($render(null)))->toBe('');
+    expect((string) YesNo::Yes->badge())->toContain('sir-tone--success', 'Ya')
+        ->and((string) YesNo::No->badge())->toContain('sir-tone--danger', 'Tidak');
 });

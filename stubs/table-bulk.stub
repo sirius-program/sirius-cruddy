@@ -1,45 +1,32 @@
+    protected function rowActsClass(): array
+    {
+        return [
+%{row_actions}%
+        ];
+    }
 
-    protected function bulkActionsView(): ?string
+    protected function bulkActsView(): string
     {
         return %{bulk_view}%;
     }
 
-    #[\Livewire\Attributes\Computed]
-    public function bulkOperations(): array
+    protected function bulkActClass(): string
     {
-        if ($this->selectedIds === []) {
-            return [];
-        }
-
-        $rows = %{model}%::%{scope}%->whereKey($this->selectedIds)->get();
-        if ($rows->count() !== count($this->selectedIds)) {
-            return [];
-        }
-
-        return array_filter(
-            %{operations}%,
-            static fn (\App\Enums\Operation $operation): bool => $rows->every(
-                static fn ($row): bool => (%{eligibility}%)%{permission}%
-            )
-        );
+        return %{bulk_action}%::class;
     }
 
-    #[\Livewire\Attributes\Locked]
-    public string $bulkMessage = '';
-
-    public function submitBulk(string $operation): void
+    protected function resourceName(): string
     {
-
-        try {
-            app(%{bulk_action}%::class)->handle($operation, $this->selectedIds);
-        } catch (\Throwable $exception) {
-            report($exception);
-            $this->dispatch('dialog:show', id: $this->tableId . '-bulk-failure');
-            return;
-        }
-
-        $this->dispatch('dialog:hide', id: $this->tableId . '-confirm-' . $operation);
-        $this->bulkMessage = \App\Enums\Operation::from($operation)->successMessage(count($this->selectedIds));
-        $this->clearSelection();
-        $this->dispatch('toast:show', id: $this->tableId . '-bulk-success');
+        return %{resource}%;
     }
+
+    protected function allowedBulkOperations(): array
+    {
+        return %{operations}%;
+    }
+
+    protected function enforcesPolicy(): bool
+    {
+        return %{enforce_policy}%;
+    }
+%{soft_deletes}%

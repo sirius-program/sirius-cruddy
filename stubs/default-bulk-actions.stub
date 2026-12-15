@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Traits;
+
+use App\Enums\Operation;
+use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
+
+/**
+ * @mixin \Sirius\Ui\Livewire\Table
+ */
+trait DefaultBulkActions
+{
+    /** @return class-string<\Illuminate\Database\Eloquent\Model> */
+    abstract protected function modelClass(): string;
+
+    abstract protected function enforcesPolicy(): bool;
+
+    abstract protected function bulkActsView(): string;
+
+    /** @return class-string */
+    abstract protected function bulkActClass(): string;
+
+    /** @return list<Operation> */
+    abstract protected function allowedBulkOperations(): array;
+
+    protected function usesSoftDeletes(): bool
+    {
+        return false;
+    }
+
+    protected function bulkActionsView(): ?string
+    {
+        return $this->bulkActsView();
+    }
+
+    #[Computed]
+    public function bulkOperations(): array
+    {
+        if ($this->selectedIds === []) {
+            return [];
+        }
+
+        $softDeletes = $this->usesSoftDeletes();
+        $enforcePolicy = $this->enforcesPolicy();
+        $query = $this->modelClass()::query();
+        
+        if ($softDeletes) {
+            $query->withTrashed();
+        }
+
+        $rows = $query->whereKey($this->selectedIds)->get();
+        if ($rows->count() !== count($this->selectedIds)) {
+            return [];
+        }
+
+        return array_filter(
+            $this->allowedBulkOperations(),
+            static fn (Operation $operation): bool => $rows->every(
+                static fn ($row): bool => (!$softDeletes || $row->trashed() === ($operation !== Operation::Delete))
+                    && (!$enforcePolicy || Gate::allows($operation, $row))
+            )
+        );
+    }
+
+    #[Locked]
+    public string $bulkMessage = '';
+
+    public function submitBulk(string $operation): void
+    {
+        try {
+            app($this->bulkActClass())->handle($operation, $this->selectedIds);
+        } catch (\Throwable $exception) {
+            report($exception);
+            $this->dispatch('dialog:show', id: $this->tableId . '-bulk-failure');
+            return;
+        }
+
+        $this->dispatch('dialog:hide', id: $this->tableId . '-confirm-' . $operation);
+        $this->bulkMessage = Operation::from($operation)->successMessage(count($this->selectedIds));
+        $this->clearSelection();
+        $this->dispatch('toast:show', id: $this->tableId . '-bulk-success');
+    }
+}

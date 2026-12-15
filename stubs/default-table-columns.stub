@@ -4,22 +4,43 @@ declare(strict_types=1);
 
 namespace App\Traits;
 
+use App\Enums\YesNo;
 use Illuminate\Database\Eloquent\Model;
 use Sirius\Ui\Table\Column;
 use Sirius\Ui\Table\RowNumberColumn;
 
+/**
+ * @mixin \Sirius\Ui\Livewire\Table
+ */
 trait DefaultTableColumns
 {
+    /** @return class-string<\Illuminate\Database\Eloquent\Model> */
+    abstract protected function modelClass(): string;
+
+    abstract protected function fields(): array;
+
+    abstract private static function visibleField(\Illuminate\Database\Eloquent\Model $row, string $name): bool;
+
+    abstract private static function label(string $label): string;
+
+    abstract private static function displayValue(mixed $value, array $field): string;
+
+    abstract protected function rowActsView(): string;
+
+    protected function actionsWidth(): string
+    {
+        return '160px';
+    }
+
     protected function columns(): array
     {
-        $model = new (self::MODEL);
+        $model = new ($this->modelClass());
 
         $columns = [];
-        foreach (self::FIELDS as $name => $field) {
+        foreach ($this->fields() as $name => $field) {
             if (self::visibleField($model, $name)) {
                 $columns[] = new Column($field['table_key'] ?? $name, self::label($field['label']), field: $name, searchable: $field['searchable'], sortable: $field['sortable'],
                     style: in_array($field['type'], ['number', 'currency'], true) ? 'text-align: right' : '',
-                    view: $field['type'] === 'boolean' ? self::BOOLEAN_VIEW : null,
                     format: static function (mixed $value, Model $row) use ($name, $field): mixed {
                         if (!self::visibleField($row, $name)) {
                             return null;
@@ -29,7 +50,11 @@ trait DefaultTableColumns
                             $value = $row->getAttribute($name);
                         }
 
-                        return $field['type'] === 'boolean' ? $value : self::displayValue($value, $field);
+                        if ($field['type'] === 'boolean') {
+                            return $value === null ? null : YesNo::from((int) (bool) $value)->badge();
+                        }
+
+                        return self::displayValue($value, $field);
                     });
             }
         }
@@ -40,7 +65,7 @@ trait DefaultTableColumns
         return [
             new RowNumberColumn(__('No.'), width: '50px', style: 'text-align: center'),
             ...$columns,
-            new Column('_actions', __('sirius::sirius-ui.table.actions'), view: self::ACTIONS_VIEW, width: defined(static::class.'::ACTIONS_WIDTH') ? constant(static::class.'::ACTIONS_WIDTH') : '160px', style: 'text-align: center'),
+            new Column('_actions', __('sirius::sirius-ui.table.actions'), view: $this->rowActsView(), width: $this->actionsWidth(), style: 'text-align: center'),
         ];
     }
 }

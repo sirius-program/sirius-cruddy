@@ -12,7 +12,7 @@
             <x-%{namespace}%::alert :id="$tableId.'-confirm-'.$operation->value" variant="warning" icon="heroicon-o-exclamation-triangle" :title="$operation->translatableLabel()" :text="$operation->confirmationMessage(count($selectedIds))">
                 <x-slot:footer>
                     <x-%{namespace}%::button icon="heroicon-o-x-mark" data-sir-dialog-close>{{ __('sirius-crud.cancel') }}</x-%{namespace}%::button>
-                    <x-%{namespace}%::button wire:click="submitBulk('{{ $operation->value }}')" :variant="$operation->buttonVariant()" wire:loading.class="sir-button--loading" wire:target="submitBulk" :icon="$operation->icon()">{{ __('sirius-crud.'.$operation->value) }}</x-%{namespace}%::button>
+                    <x-%{namespace}%::button wire:click="submitBulk('{{ $operation->value }}')" :variant="$operation->variant()" wire:loading.class="sir-button--loading" wire:target="submitBulk" :icon="$operation->icon()">{{ __('sirius-crud.'.$operation->value) }}</x-%{namespace}%::button>
                 </x-slot:footer>
             </x-%{namespace}%::alert>
         @endforeach

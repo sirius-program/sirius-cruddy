@@ -10,7 +10,9 @@ use App\Actions\Entry\RestoreAction;
 use App\Actions\Entry\UpdateAction;
 use App\Livewire\Entry\CreatePage;
 use App\Livewire\Entry\EditPage;
+use App\Livewire\Entry\ResourceTable;
 use App\Policies\ActionEntryPolicy;
+use App\Traits\DefaultBulkActions;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\GenericUser;
 use Illuminate\Database\Eloquent\Builder;
@@ -102,9 +104,25 @@ it('executes generated actions with scoped keys, policy decisions and validated 
         ->toMatch('/^ {20}<x-sirius::button type="submit"/m')
         ->toMatch('/^ {8}<\/form>$/m');
 
+    $tablePath = str_replace('\\', '/', $identity->name);
+    expect(file_get_contents(app_path('Livewire/' . $tablePath . '/ResourceTable.php')))
+        ->toContain('use \App\Traits\DefaultBulkActions;', 'protected function bulkActsView(): string')
+        ->toMatch('/use [^;]+DefaultBulkActions;\s+public const array FIELDS = \[.*?\];\s+public bool \$loading = false;\s+\/\*\*.*?protected function modelClass\(/s')
+        ->toMatch('/protected function rowActsView\(\): string\s*\{\s*return [^;]+;\s*\}\s+protected function rowActsClass\(\): array/')
+        ->toContain('protected function bulkActClass(): string')
+        ->not->toContain('function bulkOperations()', 'public string $bulkMessage');
+
     loadGeneratedTableDefaults();
+
+    $bulk = new ReflectionClass(DefaultBulkActions::class);
+    foreach (['modelClass', 'bulkActsView', 'bulkActClass', 'allowedBulkOperations', 'enforcesPolicy'] as $method) {
+        expect($bulk->getMethod($method)->isAbstract())->toBeTrue()
+            ->and($bulk->getMethod($method)->isProtected())->toBeTrue();
+    }
+
+    expect($bulk->getMethod('usesSoftDeletes')->isAbstract())->toBeFalse();
     $resolver = 'app/Traits/ResolvesActionModels.php';
-    require base_path($resolver);
+    require_once base_path($resolver);
     $custom = file_get_contents(base_path($resolver)) . "\n// Application customization.\n";
     file_put_contents(base_path($resolver), $custom);
     $repeat = $generator->plan($resource, 'entry_key', true, false);
@@ -148,6 +166,12 @@ it('executes generated actions with scoped keys, policy decisions and validated 
     expect(fn () => $create->handle([...$input, 'secret_confirmation' => 'wrong']))->toThrow(ValidationException::class);
 
     require app_path('Livewire/Entry/CreatePage.php');
+    expect((new ReflectionMethod(CreatePage::class, 'openCreate'))->isPrivate())->toBeTrue()
+        ->and((new ReflectionMethod(CreatePage::class, 'closeForm'))->isPrivate())->toBeTrue();
+
+    $page = new ReflectionClass(CreatePage::class);
+    expect($page->getMethod('confirmations')->invoke($page->newInstanceWithoutConstructor()))
+        ->toHaveKey('secret_confirmation', 'secret');
 
     $component = Livewire::test(CreatePage::class)
         ->assertSeeHtml('wire:model.blur="form.name"')
@@ -175,6 +199,19 @@ it('executes generated actions with scoped keys, policy decisions and validated 
     $second = $create->handle([...$input, 'name' => 'Bulk test']);
     $keys = [$record->getKey(), $second->getKey()];
     sort($keys, SORT_STRING);
+
+    require app_path('Livewire/Entry/ResourceTable.php');
+    $table = new ResourceTable;
+    $table->selectedIds = $keys;
+    $table->forceDelete($keys[0]);
+    expect($table->selectedIds)->toBe($keys);
+
+    $table->delete($keys[0]);
+    expect($table->selectedIds)->toBe([$keys[1]]);
+    $table->selectedIds = $keys;
+    $table->restore($keys[0]);
+    expect($table->selectedIds)->toBe([$keys[1]]);
+
     $vetoBulk = true;
 
     ActionEntry::deleting(static function (ActionEntry $row) use ($keys, &$vetoBulk): ?bool {
@@ -236,6 +273,8 @@ it('executes generated actions with scoped keys, policy decisions and validated 
     expect(ActionEntry::count())->toBe(1);
 
     require app_path('Livewire/Entry/EditPage.php');
+    expect((new ReflectionMethod(EditPage::class, 'openUpdate'))->isPrivate())->toBeTrue()
+        ->and((new ReflectionMethod(EditPage::class, 'closeForm'))->isPrivate())->toBeTrue();
 
     $editor = Livewire::test(EditPage::class, ['entry' => $record])
         ->assertSet('form.name', 'Example')
@@ -329,7 +368,7 @@ it('protects dialog open and submit when a write permission changes', function (
 
     $entry = ActionEntry::create(['name' => 'Original']);
     $definition = new ModelDefinition(ActionEntry::class, 'ActionEntry', true);
-    $identity = (new ResourceNamer)->identify($definition, 'action_entries', 'ProtectedDialog');
+    $identity = (new ResourceNamer)->identify($definition, 'action_entries', 'Detail');
     $column = FieldFixtures::column(['name' => 'name']);
     $plan = (new FieldPlanner)->plan(FieldFixtures::table([$column]), $column, FieldType::Text);
     $resource = new ResourceDefinition($definition, $identity, new OperationSelection(true, [Operation::Create, Operation::Update]), Layout::Dialogs, fields: [$plan->field], fieldPlans: [$plan]);
@@ -343,11 +382,11 @@ it('protects dialog open and submit when a write permission changes', function (
         ->toMatch('/^ {24}<\/form>\R {20}@endif\R {16}<\/x-slot:body>/m');
     loadGeneratedTableDefaults();
 
-    require app_path('Validation/ProtectedDialogValidation.php');
-    require app_path('Livewire/ProtectedDialog/IndexPage.php');
-    require app_path('Livewire/ProtectedDialog/ResourceTable.php');
-    require app_path('Actions/ProtectedDialog/CreateAction.php');
-    require app_path('Actions/ProtectedDialog/UpdateAction.php');
+    require app_path('Validation/DetailValidation.php');
+    require app_path('Livewire/Detail/IndexPage.php');
+    require app_path('Livewire/Detail/ResourceTable.php');
+    require app_path('Actions/Detail/CreateAction.php');
+    require app_path('Actions/Detail/UpdateAction.php');
 
     $this->actingAs(new GenericUser(['id' => 1]));
     $writes = false;
@@ -357,18 +396,31 @@ it('protects dialog open and submit when a write permission changes', function (
     });
 
     $index = $identity->livewireNamespace . '\\IndexPage';
+    $page = new ReflectionClass($index);
+    $instance = $page->newInstanceWithoutConstructor();
+
+    foreach (['confirmations', 'createDefaults'] as $method) {
+        expect(file_get_contents(app_path('Livewire/Detail/IndexPage.php')))->not->toContain('function ' . $method . '(');
+        expect($page->getMethod($method)->invoke($instance))->toBe([]);
+    }
+
+    expect($page->getMethod('usesDialogs')->invoke($instance))->toBeTrue();
+
     Livewire::test($index)->assertDontSeeHtml('class="mb-3 sir-button')->assertDontSeeHtml('aria-label="Edit"')->call('openCreate')->assertForbidden();
     Livewire::test($index)->call('openUpdate', $entry->getKey())->assertForbidden();
 
     $writes = true;
-    $refresh = 'table:refresh.protecteddialog-table';
+    $refresh = 'table:refresh.detail-table';
     $loading = new ReflectionProperty($identity->livewireNamespace . '\\ResourceTable', 'loading');
     expect($loading->getAttributes(Reactive::class))->toBeEmpty();
     Livewire::test($index)->call('openCreate')->assertNotDispatched($refresh)
         ->call('saveCreate')->assertHasErrors('form.name')->assertNotDispatched($refresh)
         ->call('closeForm')->assertNotDispatched($refresh);
     $create = Livewire::test($index)->call('openCreate');
-    $edit = Livewire::test($index)->call('openUpdate', $entry->getKey())->assertSet('form.name', 'Original');
+    $edit = Livewire::test($index)->call('openUpdate', $entry->getKey())->assertSet('form.name', 'Original')
+        ->assertSet('resourceKey', $entry->getKey())->assertSet('detailKey', null)
+        ->call('showDetail', $entry->getKey())->assertSet('detailKey', $entry->getKey())
+        ->call('closeDetail')->assertSet('detailKey', null)->assertSet('resourceKey', $entry->getKey());
     $writes = false;
 
     $create->call('saveCreate')->assertForbidden();

@@ -229,7 +229,7 @@ PHP;
             : $livewire . ($update ? "EditPage::class, ['$parameter' => \$subject])" : 'CreatePage::class)');
 
         if ($update) {
-            $cases['rejects a forged edit key'] = $setup . "\n\$editor = $form;\n\nexpect(fn () => \$editor->set('{$parameter}Key', 'forged'))\n    ->toThrow(\\Livewire\\Features\\SupportLockedProperties\\CannotUpdateLockedPropertyException::class);";
+            $cases['rejects a forged edit key'] = $setup . "\n\$editor = $form;\n\nexpect(fn () => \$editor->set('resourceKey', 'forged'))\n    ->toThrow(\\Livewire\\Features\\SupportLockedProperties\\CannotUpdateLockedPropertyException::class);";
         }
 
         $save = $update ? 'saveUpdate' : 'saveCreate';

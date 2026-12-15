@@ -12,19 +12,31 @@ final class ResourceTable extends Table
     use \App\Traits\DefaultTableColumns;
     use \App\Traits\DefaultTableFilters;
     use \App\Traits\DisplaysFields;
-
-    private const MODEL = %{model}%::class;
-    private const ACTIONS_VIEW = %{actions_view}%;
-    private const BOOLEAN_VIEW = %{boolean_view}%;
-
+%{bulk}%
     public const array FIELDS = %{fields}%;
 
     public bool $loading = false;
+
+    /** @return class-string<\Illuminate\Database\Eloquent\Model> */
+    protected function modelClass(): string
+    {
+        return %{model}%::class;
+    }
+
+    protected function fields(): array
+    {
+        return self::FIELDS;
+    }
 
     protected function query(): Builder
     {
         %{guard}%
         return %{query}%;
+    }
+
+    protected function rowActsView(): string
+    {
+        return %{actions_view}%;
     }
 
 %{members}%

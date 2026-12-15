@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Traits;
+
+use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Locked;
+
+/**
+ * @property ?string $formMode
+ * @property int $formCycle
+ * @property ?array $form
+ */
+trait DefaultUpdateAction
+{
+    /** @return class-string<\Illuminate\Database\Eloquent\Model> */
+    abstract protected function modelClass(): string;
+
+    abstract protected function enforcesPolicy(): bool;
+
+    abstract protected function submitForm(string $mode, \Closure $save): void;
+
+    abstract private function closeForm(): void;
+
+    /** @return class-string */
+    abstract protected function updateActionClass(): string;
+
+    abstract protected function fillForm(\Illuminate\Database\Eloquent\Model $resource): void;
+
+    #[Locked]
+    public int|string|null $resourceKey = null;
+
+    public function openUpdate(int|string $key): void
+    {
+        $resource = $this->modelClass()::query()->findOrFail($key);
+        if ($this->enforcesPolicy()) {
+            Gate::authorize('update', $resource);
+        }
+
+        $this->closeForm();
+        $this->resourceKey = $key;
+        $this->fillForm($resource);
+        $this->formCycle++;
+        $this->formMode = 'update';
+    }
+
+    public function saveUpdate(): void
+    {
+        $this->submitForm('update', fn () => app($this->updateActionClass())->handle($this->resourceKey, $this->form));
+    }
+}

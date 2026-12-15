@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Traits;
+
+use App\Enums\Operation;
+
+trait DefaultForceDeleteAction
+{
+    abstract protected function executeRowAction(Operation $operation, int|string $key): void;
+
+    public function forceDelete(int|string $key): void
+    {
+        $this->executeRowAction(Operation::ForceDelete, $key);
+    }
+}

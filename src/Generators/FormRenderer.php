@@ -9,7 +9,6 @@ use Sirius\LaravelBuilder\Definitions\FieldType;
 use Sirius\LaravelBuilder\Definitions\Layout;
 use Sirius\LaravelBuilder\Definitions\Operation;
 use Sirius\LaravelBuilder\Definitions\ResourceDefinition;
-use Sirius\LaravelBuilder\Support\ResourceNamer;
 
 final readonly class FormRenderer
 {
@@ -17,97 +16,13 @@ final readonly class FormRenderer
 
     private string $model;
 
-    private string $key;
-
     private string $tag;
 
     public function __construct(private ResourceDefinition $resource, private FieldRenderer $fields = new FieldRenderer)
     {
         $this->scope = Str::slug(str_replace('\\', '-', $resource->identity->name));
         $this->model = '\\' . $resource->model->className;
-        $this->key = '$this->' . ResourceNamer::parameterName($resource->identity->name) . 'Key';
         $this->tag = 'x-' . config('sirius-ui.namespace.blade', 'sirius') . '::';
-    }
-
-    public function members(string $page): string
-    {
-        $dialog = $page === 'index';
-        $members = [];
-        if ($dialog) {
-            $members[] = "#[\\Livewire\\Attributes\\Locked]\n    public ?string \$formMode = null;\n\n    #[\\Livewire\\Attributes\\Locked]\n    public int \$formCycle = 0;";
-            $reset = $this->resource->operations->includes(Operation::Update) ? "\n        {$this->key} = null;" : '';
-            $members[] = <<<PHP
-public function closeForm(): void
-    {
-        \$this->formMode = null;{$reset}
-        \$this->form = null;
-        \$this->resetValidation();
-    }
-PHP;
-        }
-
-        foreach ([Operation::Create, Operation::Update] as $operation) {
-            $edit = $operation === Operation::Update;
-            if (!$this->resource->operations->includes($operation) || (!$dialog && $page !== ($edit ? 'edit' : 'create'))) {
-                continue;
-            }
-            $mode = $operation->value;
-            $method = ucfirst($mode);
-            $subject = '$' . ResourceNamer::parameterName($this->resource->identity->name);
-            $target = $edit ? $subject : $this->model . '::class';
-            $guard = $this->resource->policy->enforce ? "\n        \\Illuminate\\Support\\Facades\\Gate::authorize('$mode', $target);" : '';
-            if ($edit) {
-                $members[] = $this->prefill($subject);
-            }
-            if ($dialog) {
-                $argument = $edit ? 'int|string $key' : '';
-                $load = $edit ? "\n        $subject = {$this->model}::query()->findOrFail(\$key);" : '';
-                $fill = $edit ? "\n        {$this->key} = \$key;\n        \$this->fillForm($subject);" : "\n        \$this->form = " . $this->createDefaults() . ';';
-                $members[] = <<<PHP
-public function open{$method}({$argument}): void
-    {{$load}{$guard}
-
-        \$this->closeForm();{$fill}
-        \$this->formCycle++;
-        \$this->formMode = '{$mode}';
-    }
-PHP;
-            }
-            $state = $dialog ? "\n        abort_unless(\$this->formMode === '$mode', 403);" : '';
-            $args = ($edit ? $this->key . ', ' : '') . '$this->form';
-            $action = '\\' . $this->resource->identity->actionNamespace . '\\' . $method . 'Action';
-            $route = $this->resource->identity->routes->namePrefix . 'index';
-            $feedback = $dialog
-                ? "\$this->closeForm();\n        \$this->dispatch('dialog:hide', id: '{$this->scope}-form');\n        \$this->dispatch('table:refresh.{$this->scope}-table');\n        \$this->dispatch('toast:show', id: '{$this->scope}-$mode');"
-                : "session()->flash('{$this->scope}-saved', '$mode');\n        \$this->redirectRoute('$route', navigate: true);";
-            $members[] = <<<PHP
-public function save{$method}(): void
-    {{$state}
-        \$this->validateForm();
-        
-        try {
-            app({$action}::class)->handle({$args});
-        } catch (\Illuminate\Validation\ValidationException \$exception) {
-            foreach (\$exception->errors() as \$field => \$messages) {
-                foreach (\$messages as \$message) {
-                    \$this->addError('form.' . \$field, \$message);
-                }
-            }
-            return;
-        } catch (\Illuminate\Auth\Access\AuthorizationException \$exception) {
-            throw \$exception;
-        } catch (\Throwable \$exception) {
-            report(\$exception);
-            \$this->dispatch('dialog:show', id: '{$this->scope}-write-failure');
-            return;
-        }
-
-        {$feedback}
-    }
-PHP;
-        }
-
-        return "\n\n    " . implode("\n\n    ", $members);
     }
 
     public function createDefaults(): string
@@ -123,7 +38,7 @@ PHP;
         return '[' . implode(', ', $defaults) . ']';
     }
 
-    private function prefill(string $subject): string
+    public function prefill(string $subject): string
     {
         $lines = ['$this->form = [];'];
         foreach ($this->resource->fieldPlans as $plan) {
@@ -165,7 +80,7 @@ PHP;
             $lines[] = '}';
         }
 
-        return "private function fillForm({$this->model} $subject): void\n    {\n        " . implode("\n        ", $lines) . "\n    }";
+        return "/** @param {$this->model} $subject */\n    protected function fillForm(\\Illuminate\\Database\\Eloquent\\Model $subject): void\n    {\n        " . implode("\n        ", $lines) . "\n    }";
     }
 
     public function createTrigger(ReadRenderer $read): string

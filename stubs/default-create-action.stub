@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Traits;
+
+use Illuminate\Support\Facades\Gate;
+
+/**
+ * @property ?string $formMode
+ * @property int $formCycle
+ * @property ?array $form
+ */
+trait DefaultCreateAction
+{
+    /** @return class-string<\Illuminate\Database\Eloquent\Model> */
+    abstract protected function modelClass(): string;
+
+    abstract protected function enforcesPolicy(): bool;
+
+    abstract protected function submitForm(string $mode, \Closure $save): void;
+
+    abstract private function closeForm(): void;
+
+    /** @return class-string */
+    abstract protected function createActionClass(): string;
+
+    protected function createDefaults(): array
+    {
+        return [];
+    }
+
+    public function openCreate(): void
+    {
+        if ($this->enforcesPolicy()) {
+            Gate::authorize('create', $this->modelClass());
+        }
+
+        $this->closeForm();
+        $this->form = $this->createDefaults();
+        $this->formCycle++;
+        $this->formMode = 'create';
+    }
+
+    public function saveCreate(): void
+    {
+        $this->submitForm('create', fn () => app($this->createActionClass())->handle($this->form));
+    }
+}

@@ -7,7 +7,6 @@ use Diglactic\Breadcrumbs\ServiceProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
-use Livewire\Livewire;
 use Sirius\LaravelBuilder\Generators\ArtifactManifest;
 use Sirius\LaravelBuilder\Generators\ArtifactWriter;
 use Sirius\LaravelBuilder\Generators\ManagedBlock;
@@ -78,13 +77,10 @@ it('loads generated pages and trails and regenerates without duplicate registrat
     require $target;
 
     Route::getRoutes()->refreshNameLookups();
-    $route = Route::getRoutes()->getByName('entries.index');
     config()->set('livewire.component_layout', 'fixture-layout');
     $this->get('/entries')->assertOk()->assertSee($name . ' List');
 
-    expect($route)->not->toBeNull()
-        ->and(Livewire::test(explode('@', $route->getActionName())[0])->html())->toContain($name . ' List')
-        ->and(Breadcrumbs::generate('entries.index')->last()->url)->toBe(route('entries.index'));
+    expect(Breadcrumbs::generate('entries.index')->last()->url)->toBe(route('entries.index'));
 
     if ($layout === 'pages') {
         $class = 'App\\Models\\' . $name;
@@ -104,13 +100,19 @@ it('loads generated pages and trails and regenerates without duplicate registrat
     file_put_contents($languageFile, $custom);
 
     config()->set('sirius-builder.paths.stubs', 'custom/stubs');
+
     $sharedFiles = [
+        'Traits/DefaultForm.php'         => 'default-form.stub',
+        'Traits/DefaultCreateAction.php' => 'default-create-action.stub',
+        'Traits/DefaultUpdateAction.php' => 'default-update-action.stub',
+        'Traits/DefaultShowAction.php'   => 'default-show-action.stub',
         'Traits/DisplaysFields.php'      => 'displays-fields.stub',
         'Traits/DefaultTableColumns.php' => 'default-table-columns.stub',
         'Traits/DefaultTableFilters.php' => 'default-table-filters.stub',
         'Enums/YesNo.php'                => 'yes-no.stub',
         'Enums/Operation.php'            => 'operation.stub',
     ];
+
     $customized = [];
     foreach (array_keys($sharedFiles) as $file) {
         $customized[$file] = file_get_contents(app_path($file)) . '

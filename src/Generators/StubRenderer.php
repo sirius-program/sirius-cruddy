@@ -10,33 +10,41 @@ use RuntimeException;
 final class StubRenderer
 {
     private const array TOKENS = [
-        'resolves-action-models' => [],
-        'default-table-filters'  => [],
-        'default-table-columns'  => [],
-        'yes-no'                 => [],
-        'operation'              => [],
-        'table-bulk'             => ['model', 'scope', 'bulk_view', 'bulk_action', 'eligibility', 'permission', 'operations'],
-        'bulk-actions'           => ['namespace'],
-        'bulk-write'             => ['actions'],
-        'boolean-badge'          => ['namespace'],
-        'number'                 => [],
-        'json'                   => [],
-        'floating'               => [],
-        'temporal'               => [],
-        'check'                  => [],
-        'password'               => [],
-        'verify-password'        => [],
-        'clean'                  => [],
-        'displays-fields'        => [],
-        'table'                  => ['namespace', 'model', 'fields', 'guard', 'query', 'members', 'actions_view'],
-        'validation'             => ['namespace', 'class', 'methods'],
-        'policy'                 => ['namespace', 'class', 'methods'],
-        'action'                 => ['namespace', 'class', 'parameters', 'return_type', 'body'],
-        'livewire'               => ['namespace', 'class', 'members', 'view'],
-        'view'                   => ['content'],
-        'pest'                   => ['namespace', 'model', 'access', 'input', 'prepare', 'tests'],
-        'breadcrumb'             => ['name', 'parameters', 'body'],
-        'field'                  => ['namespace', 'component', 'id', 'binding', 'label', 'attributes'],
+        'default-form'                => [],
+        'default-create-action'       => [],
+        'default-update-action'       => [],
+        'default-show-action'         => [],
+        'default-delete-action'       => [],
+        'default-restore-action'      => [],
+        'default-force-delete-action' => [],
+        'handles-row-actions'         => [],
+        'resolves-action-models'      => [],
+        'default-table-filters'       => [],
+        'default-table-columns'       => [],
+        'yes-no'                      => ['namespace'],
+        'default-bulk-actions'        => [],
+        'operation'                   => [],
+        'table-bulk'                  => ['resource', 'row_actions', 'bulk_view', 'bulk_action', 'soft_deletes', 'enforce_policy', 'operations'],
+        'bulk-actions'                => ['namespace'],
+        'bulk-write'                  => ['actions'],
+        'number'                      => [],
+        'json'                        => [],
+        'floating'                    => [],
+        'temporal'                    => [],
+        'check'                       => [],
+        'password'                    => [],
+        'verify-password'             => [],
+        'clean'                       => [],
+        'displays-fields'             => [],
+        'table'                       => ['namespace', 'model', 'fields', 'guard', 'query', 'members', 'actions_view', 'bulk'],
+        'validation'                  => ['namespace', 'class', 'methods'],
+        'policy'                      => ['namespace', 'class', 'methods'],
+        'action'                      => ['namespace', 'class', 'parameters', 'return_type', 'body'],
+        'livewire'                    => ['namespace', 'class', 'members', 'view'],
+        'view'                        => ['content'],
+        'pest'                        => ['namespace', 'model', 'access', 'input', 'prepare', 'tests'],
+        'breadcrumb'                  => ['name', 'parameters', 'body'],
+        'field'                       => ['namespace', 'component', 'id', 'binding', 'label', 'attributes'],
     ];
 
     /** @return array<string,string> Package source => consumer destination. */
@@ -89,11 +97,6 @@ final class StubRenderer
                 $stub = preg_replace('/^(\h*public\h+function\h+handle\b)/m', '%{traits}%$1', $stub, 1);
             }
         }
-        if ($name === 'table' && str_contains($stub, '%{boolean_view}%')) {
-            $required[] = 'boolean_view';
-        } elseif ($name === 'table') {
-            unset($values['boolean_view']);
-        }
         if ($name === 'validation' && !str_contains($stub, '%{class}%')) {
             // Earlier published validation templates used a fixed class declaration.
             $stub = preg_replace('/^(\h*(?:final\h+)?class\h+)ResourceValidation\b/m', '${1}%{class}%', $stub, 1);
@@ -111,7 +114,7 @@ final class StubRenderer
         }
 
         $result = preg_replace_callback($pattern, static fn (array $match): string => $values[$match[1]], $stub);
-        if (in_array($name, ['table', 'resolves-action-models', 'default-table-columns', 'default-table-filters', 'yes-no', 'operation', 'displays-fields', 'validation', 'policy', 'action', 'livewire', 'pest', 'breadcrumb'], true)) {
+        if (str_starts_with($name, 'default-') || in_array($name, ['handles-row-actions', 'table', 'resolves-action-models', 'yes-no', 'operation', 'displays-fields', 'validation', 'policy', 'action', 'livewire', 'pest', 'breadcrumb'], true)) {
             try {
                 $tokens = token_get_all(($name === 'breadcrumb' ? '<?php ' : '') . $result, TOKEN_PARSE);
                 if (($tokens[0][0] ?? null) !== T_OPEN_TAG) {

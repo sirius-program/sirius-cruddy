@@ -1,0 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Traits;
+
+use App\Enums\Operation;
+
+trait DefaultRestoreAction
+{
+    abstract protected function executeRowAction(Operation $operation, int|string $key): void;
+
+    public function restore(int|string $key): void
+    {
+        $this->executeRowAction(Operation::Restore, $key);
+    }
+}

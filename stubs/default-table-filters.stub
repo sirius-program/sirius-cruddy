@@ -9,15 +9,27 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Sirius\Ui\Table\Filter;
 
+/**
+ * @mixin \Sirius\Ui\Livewire\Table
+ */
 trait DefaultTableFilters
 {
+    /** @return class-string<\Illuminate\Database\Eloquent\Model> */
+    abstract protected function modelClass(): string;
+
+    abstract protected function fields(): array;
+
+    abstract private static function visibleField(\Illuminate\Database\Eloquent\Model $row, string $name): bool;
+
+    abstract private static function label(string $label): string;
+
     protected function filters(): array
     {
         $filters = [];
-        $model = new (self::MODEL);
+        $model = new ($this->modelClass());
         $yesNo = YesNo::options();
 
-        foreach (self::FIELDS as $name => $field) {
+        foreach ($this->fields() as $name => $field) {
             if (!self::visibleField($model, $name)) {
                 continue;
             }
