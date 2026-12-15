@@ -29,9 +29,9 @@ Avoid force-publishing over customized files; compare changes first. Published v
 ## Configuration and translations
 
 Explicit component locale/timezone wins. Runtime defaults:
-- timezone: sirius-ui.timezone â†’ app.timezone â†’ UTC
-- locale: sirius-ui.locale â†’ app.locale â†’ app.fallback_locale â†’ en
-- phone country: sirius-ui.phone_country â†’ sirius-ui.locale â†’ app.locale â†’ app.fallback_locale â†’ US
+- timezone: sirius-ui.timezone > app.timezone > UTC
+- locale: sirius-ui.locale > app.locale > app.fallback_locale > en
+- phone country: sirius-ui.phone_country > sirius-ui.locale > app.locale > app.fallback_locale > US
 
 Currency global thousands_separator, decimal_separator and precision default to comma, period and 2. Toast position/duration default top-end/5000 ms. Set overrides in published config; environment lookup belongs in configuration, never component classes.
 
