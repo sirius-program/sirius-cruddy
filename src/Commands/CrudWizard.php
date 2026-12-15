@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Sirius\LaravelBuilder\Commands;
 
-use Diglactic\Breadcrumbs\Manager;
 use Illuminate\Console\OutputStyle;
 use Illuminate\Console\View\Components\Factory;
 use InvalidArgumentException;
@@ -208,19 +207,39 @@ final class CrudWizard
         return 0;
     }
 
+    /**
+     * @return array{resource:string,layout:string,operations:list<string>,routes:array{url:string,name:string,auth:bool},policy:array{enforce:bool,class:?string,scaffold:bool},browser:bool}
+     */
+    public static function defaults(ModelDefinition $definition, ResourceIdentity $identity, ?string $policy): array
+    {
+        return [
+            'resource'   => $identity->name,
+            'layout'     => Layout::cases()[0]->value,
+            'operations' => array_column(OperationSelection::available($definition->softDeletes), 'value'),
+            'routes'     => [
+                'url'  => '/' . trim(config('sirius-builder.routes.prefix') . $identity->routes->urlPrefix, '/'),
+                'name' => config('sirius-builder.routes.name_prefix') . $identity->routes->namePrefix,
+                'auth' => true,
+            ],
+            'policy'  => ['enforce' => true, 'class' => $policy, 'scaffold' => $policy === null],
+            'browser' => false,
+        ];
+    }
+
     /** @return array{OperationSelection,Layout,RouteDefinition,PolicyDefinition,bool,bool,string} */
     private function settings(ModelDefinition $definition, ResourceIdentity $identity, SelectedModel $model): array
     {
-        $available = array_column(OperationSelection::available($definition->softDeletes), 'value');
-        $layout = Layout::from(select(__('Resource layout'), array_column(Layout::cases(), 'value')));
-        $operations = multiselect(__('Write operations'), $available, default: $available);
-        $url = text(__('Resource URL'), default: '/' . trim(config('sirius-builder.routes.prefix') . $identity->routes->urlPrefix, '/'), required: true, validate: fn (string $s): ?string => preg_match('~^/(?:[\w-]+/)*[\w-]+$~D', $s) ? null : __('Use an absolute static path.'));
-        $prefix = text(__('Route name prefix'), default: config('sirius-builder.routes.name_prefix') . $identity->routes->namePrefix, required: true, validate: fn (string $s): ?string => preg_match('/^[\w-]+(?:\.[\w-]+)*\.?$/D', $s) ? null : __('Use dot-separated route names.'));
-        $middleware = SavedConfiguration::middleware(confirm(__('Require authentication?'), true));
-        $enforce = confirm(__('Enforce model policy?'), true);
         $policy = $model->policy();
-        $scaffold = $enforce && !$policy && confirm(__('Plan a deny-by-default policy?'), true);
-        $browser = confirm(__('Include browser tests?'), false);
+        $defaults = self::defaults($definition, $identity, $policy);
+        $available = $defaults['operations'];
+        $layout = Layout::from(select(__('Resource layout'), array_column(Layout::cases(), 'value'), default: $defaults['layout']));
+        $operations = multiselect(__('Write operations'), $available, default: $available);
+        $url = text(__('Resource URL'), default: $defaults['routes']['url'], required: true, validate: fn (string $s): ?string => preg_match('~^/(?:[\w-]+/)*[\w-]+$~D', $s) ? null : __('Use an absolute static path.'));
+        $prefix = text(__('Route name prefix'), default: $defaults['routes']['name'], required: true, validate: fn (string $s): ?string => preg_match('/^[\w-]+(?:\.[\w-]+)*\.?$/D', $s) ? null : __('Use dot-separated route names.'));
+        $middleware = SavedConfiguration::middleware(confirm(__('Require authentication?'), $defaults['routes']['auth']));
+        $enforce = confirm(__('Enforce model policy?'), $defaults['policy']['enforce']);
+        $scaffold = $enforce && $defaults['policy']['scaffold'] && confirm(__('Plan a deny-by-default policy?'), true);
+        $browser = confirm(__('Include browser tests?'), $defaults['browser']);
 
         return [
             new OperationSelection($definition->softDeletes, array_map(Operation::from(...), $operations)),
@@ -235,7 +254,7 @@ final class CrudWizard
 
     private function breadcrumb(?SavedConfiguration $saved = null): string
     {
-        $targets = $this->breadcrumbTargets();
+        $targets = (new BreadcrumbTargets)->available();
         if ($saved instanceof SavedConfiguration) {
             if ($saved->breadcrumb === null && is_string($targets)) {
                 return $targets;
@@ -248,23 +267,5 @@ final class CrudWizard
         }
 
         return is_string($targets) ? $targets : (count($targets) > 1 ? select(__('Breadcrumb target'), $targets) : $targets[0]);
-    }
-
-    /** @return list<string>|string */
-    private function breadcrumbTargets(): array|string
-    {
-        if (!app()->bound(Manager::class)) {
-            return 'package unavailable';
-        }
-
-        $default = base_path('routes/breadcrumbs.php');
-        $files = config('breadcrumbs.files', $default);
-        if ($files === $default && !file_exists($default)) {
-            return 'default file missing';
-        }
-
-        $targets = (new BreadcrumbTargets)->discover(base_path(), $files);
-
-        return $targets ?: 'disabled';
     }
 }

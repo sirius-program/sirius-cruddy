@@ -4,10 +4,29 @@ declare(strict_types=1);
 
 namespace Sirius\LaravelBuilder\Discovery;
 
+use Diglactic\Breadcrumbs\Manager;
 use InvalidArgumentException;
 
 final class BreadcrumbTargets
 {
+    /** @return list<string>|string */
+    public function available(): array|string
+    {
+        if (!app()->bound(Manager::class)) {
+            return 'package unavailable';
+        }
+
+        $default = base_path('routes/breadcrumbs.php');
+        $files = config('breadcrumbs.files', $default);
+        if ($files === $default && !file_exists($default)) {
+            return 'default file missing';
+        }
+
+        $targets = $this->discover(base_path(), $files);
+
+        return $targets ?: 'disabled';
+    }
+
     /** @return list<string> */
     public function discover(string $root, mixed $files): array
     {

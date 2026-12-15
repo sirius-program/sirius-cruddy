@@ -130,7 +130,7 @@ final readonly class SavedConfiguration
         ], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
     }
 
-    private static function fingerprint(ModelDefinition $definition, SelectedModel $model, TableDefinition $table): string
+    public static function fingerprint(ModelDefinition $definition, SelectedModel $model, TableDefinition $table): string
     {
         $columns = [];
         foreach ($table->columns as $column) {

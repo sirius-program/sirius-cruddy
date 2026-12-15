@@ -30,8 +30,10 @@ final class ArtifactManifest
             throw new RuntimeException('Invalid generation target: ' . $relative);
         }
 
-        foreach (explode('/', $relative) as $part) {
-            if (!preg_match('/^[\pL\pN_-][\pL\pN_. -]*$/uD', $part) || rtrim($part, '. ') !== $part || preg_match('/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i', $part)) {
+        $temporary = preg_match('~^crud/\.temporary/[a-zA-Z0-9_-]+\.json$~D', $relative);
+        foreach (explode('/', $relative) as $index => $part) {
+            $temporaryDirectory = $temporary && $index === 1;
+            if (!$temporaryDirectory && (!preg_match('/^[\pL\pN_-][\pL\pN_. -]*$/uD', $part) || rtrim($part, '. ') !== $part || preg_match('/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i', $part))) {
                 throw new RuntimeException('Unsafe generation path: ' . $relative);
             }
 

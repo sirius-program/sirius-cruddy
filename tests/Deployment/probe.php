@@ -52,6 +52,19 @@ if ($argv[1] === 'publish') {
         || !str_contains(file_get_contents($skill), 'Custom installation note')) {
         throw new RuntimeException('Customized skill was not preserved.');
     }
+
+    $install = ['--agent' => ['codex', 'claude-code'], '--no-interaction' => true];
+    if ($kernel->call('sirius-builder:skills:install', $install) !== 0) {
+        throw new RuntimeException($kernel->output());
+    }
+
+    foreach (['.agents', '.claude'] as $agent) {
+        $path = base_path($agent . '/skills/sirius-laravel-builder-development');
+        if (!is_file($path . '/SKILL.md') || !is_file($path . '/references/configuration.md')) {
+            throw new RuntimeException('Missing Builder skill in the release archive.');
+        }
+    }
+
     echo "Publication passed.\n";
     exit;
 }
@@ -72,10 +85,54 @@ if ($argv[1] === 'generate') {
         throw new RuntimeException($wizard->getDisplay());
     }
 
-    $wizard = new CommandTester(app(Kernel::class)->all()['make:crud']);
-    $wizard->setInputs(['Product', '', 'no', 'yes', '', 'text', '', '', '', 'yes', '', 'richtext', '', '', '', 'no', 'no', 'no', 'pages', '', '', '', 'no', 'no', 'no', 'Generate']);
-    if ($wizard->execute(['--model' => 'Product']) !== 0 || !is_file(__DIR__ . '/app/Actions/Product/CreateAction.php')) {
-        throw new RuntimeException($wizard->getDisplay());
+    if (in_array('--release', $argv, true)) {
+        $kernel = app(Kernel::class);
+        if ($kernel->call('sirius-builder:inspect', ['--model' => Product::class, '--json' => true]) !== 0) {
+            throw new RuntimeException($kernel->output());
+        }
+
+        $info = json_decode($kernel->output(), true, flags: JSON_THROW_ON_ERROR);
+        $columns = array_column($info['columns'], null, 'name');
+
+        $fields = [];
+        foreach (['name' => 'text', 'description' => 'richtext'] as $name => $type) {
+            $fields[] = ['column' => $name, 'label' => $columns[$name]['label'], 'type' => $type,
+                'enum'            => null, 'endpoint' => null, ...$columns[$name]['choices'][$type]];
+        }
+
+        $config = [
+            ...$info['defaults'],
+            'version'    => 1,
+            'model'      => $info['model'],
+            'table'      => $info['table'],
+            'schema'     => $info['schema'],
+            'fields'     => $fields,
+            'breadcrumb' => null,
+            'policy'     => [
+                'enforce'  => false,
+                'class'    => null,
+                'scaffold' => false],
+        ];
+
+        $config['routes']['auth'] = false;
+        $path = 'crud/.temporary/product-' . bin2hex(random_bytes(8)) . '.json';
+        mkdir(dirname(base_path($path)), 0755, true);
+        file_put_contents(base_path($path), json_encode($config, JSON_THROW_ON_ERROR));
+
+        foreach ([true, false] as $preview) {
+            if ($kernel->call('make:crud', ['--import' => $path, '--dry-run' => $preview, '--no-interaction' => true]) !== 0
+                || is_file(app_path('Actions/Product/CreateAction.php')) === $preview) {
+                throw new RuntimeException($kernel->output());
+            }
+        }
+
+        unlink(base_path($path));
+    } else {
+        $wizard = new CommandTester(app(Kernel::class)->all()['make:crud']);
+        $wizard->setInputs(['Product', '', 'no', 'yes', '', 'text', '', '', '', 'yes', '', 'richtext', '', '', '', 'no', 'no', 'no', 'pages', '', '', '', 'no', 'no', 'no', 'Generate']);
+        if ($wizard->execute(['--model' => 'Product']) !== 0 || !is_file(__DIR__ . '/app/Actions/Product/CreateAction.php')) {
+            throw new RuntimeException($wizard->getDisplay());
+        }
     }
 
     if (in_array('--release', $argv, true)

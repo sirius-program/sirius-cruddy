@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Sirius\LaravelBuilder;
 
 use Illuminate\Support\ServiceProvider;
+use Sirius\LaravelBuilder\Commands\InspectModelCommand;
+use Sirius\LaravelBuilder\Commands\InstallSkillCommand;
 use Sirius\LaravelBuilder\Commands\MakeCrudCommand;
 use Sirius\LaravelBuilder\Generators\StubRenderer;
 
@@ -23,7 +25,7 @@ final class SiriusLaravelBuilderServiceProvider extends ServiceProvider
 
             $this->publishes($paths, 'sirius-builder-stubs');
             $this->publishes(array_filter($paths, static fn (string $path): bool => basename($path) === 'displays-fields.stub'), 'sirius-builder-display-stub');
-            $this->commands([MakeCrudCommand::class]);
+            $this->commands([MakeCrudCommand::class, InspectModelCommand::class, InstallSkillCommand::class]);
             $this->publishes([__DIR__ . '/../config/sirius-builder.php' => config_path('sirius-builder.php')], 'sirius-builder-config');
         }
     }
