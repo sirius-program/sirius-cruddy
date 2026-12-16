@@ -19,7 +19,7 @@ jobs:
             - uses: shivammathur/setup-php@v2
               with:
                   php-version: '8.3'
-                  extensions: pdo_sqlite, mbstring
+                  extensions: fileinfo, pdo_sqlite, mbstring
                   coverage: none
 
             - name: Install PHP dependencies
@@ -42,6 +42,7 @@ jobs:
             - uses: shivammathur/setup-php@v2
               with:
                   php-version: '8.5'
+                  extensions: fileinfo
                   coverage: none
 
             - name: Install PHP dependencies
@@ -100,6 +101,7 @@ jobs:
             - uses: shivammathur/setup-php@v2
               with:
                   php-version: ${{ matrix.php }}
+                  extensions: fileinfo
                   coverage: none
 
             - name: Select Laravel version
@@ -200,7 +202,7 @@ jobs:
             - uses: shivammathur/setup-php@v2
               with:
                   php-version: '8.3'
-                  extensions: pdo_pgsql, pdo_mysql, pdo_sqlite, zip
+                  extensions: fileinfo, pdo_pgsql, pdo_mysql, pdo_sqlite, zip
                   coverage: none
 
             - name: Install PHP dependencies
