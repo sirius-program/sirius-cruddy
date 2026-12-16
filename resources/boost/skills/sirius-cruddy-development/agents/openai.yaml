@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sirius Cruddy"
+  short_description: "Generate and customize Laravel Livewire CRUD resources"
+  default_prompt: "Use $sirius-cruddy-development to create a Product CRUD with Artisan and integrate it into the application."

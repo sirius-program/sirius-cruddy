@@ -21,8 +21,8 @@ try {
 
     $release = in_array('--release', $argv, true);
     if ($release) {
-        (new Process([$composer, 'archive', '--format=zip', '--file=builder', '--dir=' . $directory], $root))->mustRun();
-        $archive = $directory . '/builder.zip';
+        (new Process([$composer, 'archive', '--format=zip', '--file=cruddy', '--dir=' . $directory], $root))->mustRun();
+        $archive = $directory . '/cruddy.zip';
         $zip = new ZipArchive;
         if ($zip->open($archive) !== true) {
             throw new RuntimeException('Could not open the release archive.');

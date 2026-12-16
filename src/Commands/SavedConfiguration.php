@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Commands;
+namespace Sirius\Cruddy\Commands;
 
 use InvalidArgumentException;
 use JsonException;
-use Sirius\LaravelBuilder\Definitions\FieldDefinition;
-use Sirius\LaravelBuilder\Definitions\FieldPlan;
-use Sirius\LaravelBuilder\Definitions\FieldType;
-use Sirius\LaravelBuilder\Definitions\Layout;
-use Sirius\LaravelBuilder\Definitions\ModelDefinition;
-use Sirius\LaravelBuilder\Definitions\Operation;
-use Sirius\LaravelBuilder\Definitions\OperationSelection;
-use Sirius\LaravelBuilder\Definitions\PolicyDefinition;
-use Sirius\LaravelBuilder\Definitions\ResourceDefinition;
-use Sirius\LaravelBuilder\Definitions\RouteDefinition;
-use Sirius\LaravelBuilder\Definitions\TableDefinition;
-use Sirius\LaravelBuilder\Discovery\EnumCaseDiscovery;
-use Sirius\LaravelBuilder\Discovery\EnumDiscovery;
-use Sirius\LaravelBuilder\Generators\ArtifactManifest;
-use Sirius\LaravelBuilder\Inference\EnumOptions;
-use Sirius\LaravelBuilder\Inference\FieldPlanner;
-use Sirius\LaravelBuilder\Inference\RuleParser;
-use Sirius\LaravelBuilder\Support\SelectedModel;
+use Sirius\Cruddy\Definitions\FieldDefinition;
+use Sirius\Cruddy\Definitions\FieldPlan;
+use Sirius\Cruddy\Definitions\FieldType;
+use Sirius\Cruddy\Definitions\Layout;
+use Sirius\Cruddy\Definitions\ModelDefinition;
+use Sirius\Cruddy\Definitions\Operation;
+use Sirius\Cruddy\Definitions\OperationSelection;
+use Sirius\Cruddy\Definitions\PolicyDefinition;
+use Sirius\Cruddy\Definitions\ResourceDefinition;
+use Sirius\Cruddy\Definitions\RouteDefinition;
+use Sirius\Cruddy\Definitions\TableDefinition;
+use Sirius\Cruddy\Discovery\EnumCaseDiscovery;
+use Sirius\Cruddy\Discovery\EnumDiscovery;
+use Sirius\Cruddy\Generators\ArtifactManifest;
+use Sirius\Cruddy\Inference\EnumOptions;
+use Sirius\Cruddy\Inference\FieldPlanner;
+use Sirius\Cruddy\Inference\RuleParser;
+use Sirius\Cruddy\Support\SelectedModel;
 use stdClass;
 
 final readonly class SavedConfiguration
@@ -140,14 +140,14 @@ final readonly class SavedConfiguration
         return hash('sha256', serialize([
             $definition->className, $definition->softDeletes, $model->routeKey(),
             $table->driver, $table->key, $columns, $table->indexes, $table->foreignKeys,
-            config('sirius-builder.tests.namespace'), config('sirius-builder.routes.middleware'), config('sirius-builder.paths.routes'),
+            config('sirius-cruddy.tests.namespace'), config('sirius-cruddy.routes.middleware'), config('sirius-cruddy.paths.routes'),
         ]));
     }
 
     public function verify(ModelDefinition $definition, SelectedModel $model, TableDefinition $table): void
     {
         if ($definition->className !== $this->model || $this->data->schema !== self::fingerprint($definition, $model, $table)) {
-            throw new InvalidArgumentException('Schema drift detected. Review the current model, table and Builder settings, then export again.');
+            throw new InvalidArgumentException('Schema drift detected. Review the current model, table and Cruddy settings, then export again.');
         }
     }
 
@@ -170,7 +170,7 @@ final readonly class SavedConfiguration
                 if ($column->type !== 'enum') {
                     throw new InvalidArgumentException('Only enum columns can use an enum mapping: ' . $column->name);
                 }
-                $enums ??= array_column(app(EnumDiscovery::class)->discover(base_path(config('sirius-builder.paths.enums'))), null, 'className');
+                $enums ??= array_column(app(EnumDiscovery::class)->discover(base_path(config('sirius-cruddy.paths.enums'))), null, 'className');
                 $enum = $enums[$item->enum] ?? throw new InvalidArgumentException('Unknown enum for ' . $column->name);
                 $options = (new EnumOptions)->map((new EnumCaseDiscovery)->discover($enum), $column);
             }
@@ -226,7 +226,7 @@ final readonly class SavedConfiguration
     /** @return list<string> */
     public static function middleware(bool $auth): array
     {
-        $middleware = config('sirius-builder.routes.middleware', ['auth']);
+        $middleware = config('sirius-cruddy.routes.middleware', ['auth']);
 
         return array_values($auth ? array_unique([...$middleware, 'auth']) : array_filter($middleware, fn (string $item): bool => $item !== 'auth' && !str_starts_with($item, 'auth:')));
     }

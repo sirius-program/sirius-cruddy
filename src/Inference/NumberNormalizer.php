@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Inference;
+namespace Sirius\Cruddy\Inference;
 
 use InvalidArgumentException;
-use Sirius\LaravelBuilder\Definitions\ColumnDefinition;
+use Sirius\Cruddy\Definitions\ColumnDefinition;
 
 final class NumberNormalizer
 {

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Generators;
+namespace Sirius\Cruddy\Generators;
 
 use InvalidArgumentException;
-use Sirius\LaravelBuilder\Definitions\EnumDefinition;
-use Sirius\LaravelBuilder\Definitions\FieldDefinition;
-use Sirius\LaravelBuilder\Definitions\FieldPlan;
-use Sirius\LaravelBuilder\Definitions\FieldType;
+use Sirius\Cruddy\Definitions\EnumDefinition;
+use Sirius\Cruddy\Definitions\FieldDefinition;
+use Sirius\Cruddy\Definitions\FieldPlan;
+use Sirius\Cruddy\Definitions\FieldType;
 
 final readonly class FieldRenderer
 {

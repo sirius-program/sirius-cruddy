@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Inference;
+namespace Sirius\Cruddy\Inference;
 
-use Sirius\LaravelBuilder\Definitions\ColumnDefinition;
-use Sirius\LaravelBuilder\Definitions\FieldSuggestion;
-use Sirius\LaravelBuilder\Definitions\FieldType;
+use Sirius\Cruddy\Definitions\ColumnDefinition;
+use Sirius\Cruddy\Definitions\FieldSuggestion;
+use Sirius\Cruddy\Definitions\FieldType;
 
 final class FieldInference
 {

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 use Composer\Autoload\ClassLoader;
 use Illuminate\Support\Facades\DB;
-use Sirius\LaravelBuilder\Discovery\DiscoveryException;
-use Sirius\LaravelBuilder\Discovery\EnumDiscovery;
-use Sirius\LaravelBuilder\Discovery\ModelDiscovery;
+use Sirius\Cruddy\Discovery\DiscoveryException;
+use Sirius\Cruddy\Discovery\EnumDiscovery;
+use Sirius\Cruddy\Discovery\ModelDiscovery;
 use Tests\Fixtures\Discovery\Enums\Admin\Status;
 use Tests\Fixtures\Discovery\Models\Admin\Category;
 

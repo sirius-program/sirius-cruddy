@@ -7,9 +7,9 @@ use Diglactic\Breadcrumbs\ServiceProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
-use Sirius\LaravelBuilder\Generators\ArtifactManifest;
-use Sirius\LaravelBuilder\Generators\ArtifactWriter;
-use Sirius\LaravelBuilder\Generators\ManagedBlock;
+use Sirius\Cruddy\Generators\ArtifactManifest;
+use Sirius\Cruddy\Generators\ArtifactWriter;
+use Sirius\Cruddy\Generators\ManagedBlock;
 use Symfony\Component\Console\Tester\CommandTester;
 
 it('loads generated pages and trails and regenerates without duplicate registrations', function (string $layout): void {
@@ -19,7 +19,7 @@ it('loads generated pages and trails and regenerates without duplicate registrat
     config()->set('breadcrumbs.files', $target);
     app()->register(ServiceProvider::class);
     $testGroup = $layout === 'pages' ? 'Crud' : 'Custom\\Resources';
-    config()->set('sirius-builder.tests.namespace', $testGroup);
+    config()->set('sirius-cruddy.tests.namespace', $testGroup);
     $answers = [$name, $name, '', '', 'no', $layout, 'create,update', '/entries', 'entries.', 'no', 'no', 'yes', 'Generate'];
 
     $run = static function (array $options = []) use ($answers): CommandTester {
@@ -59,7 +59,7 @@ it('loads generated pages and trails and regenerates without duplicate registrat
 
     foreach (['Feature', 'Browser'] as $suite) {
         $file = base_path('tests/' . $suite . '/' . str_replace('\\', '/', $testGroup) . '/' . $name . 'Test.php');
-        expect(file_get_contents($file))->toContain('crudFixture', 'crudInput')->not->toContain('DeleteAction', 'BulkAction', 'Sirius\\LaravelBuilder', '->skip(');
+        expect(file_get_contents($file))->toContain('crudFixture', 'crudInput')->not->toContain('DeleteAction', 'BulkAction', 'Sirius\\Cruddy', '->skip(');
         expect(file_get_contents($file))->toContain('namespace Tests\\' . $suite . '\\' . $testGroup . ';');
     }
 
@@ -99,7 +99,7 @@ it('loads generated pages and trails and regenerates without duplicate registrat
 
     file_put_contents($languageFile, $custom);
 
-    config()->set('sirius-builder.paths.stubs', 'custom/stubs');
+    config()->set('sirius-cruddy.paths.stubs', 'custom/stubs');
 
     $sharedFiles = [
         'Traits/DefaultForm.php'         => 'default-form.stub',
@@ -122,7 +122,7 @@ it('loads generated pages and trails and regenerates without duplicate registrat
 
     $review = $run()->getDisplay();
     foreach ($sharedFiles as $file => $stub) {
-        expect($review)->toContain("Using the existing app/{$file}. Publish the sirius-builder-stubs tag and compare {$stub} before merging changes.");
+        expect($review)->toContain("Using the existing app/{$file}. Publish the sirius-cruddy-stubs tag and compare {$stub} before merging changes.");
         expect(file_get_contents(app_path($file)))->toBe($customized[$file]);
     }
 

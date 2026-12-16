@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Generators;
+namespace Sirius\Cruddy\Generators;
 
 final class DialogRenderer
 {

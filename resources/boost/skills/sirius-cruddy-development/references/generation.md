@@ -2,7 +2,7 @@
 
 ```sh
 php artisan make:crud --check
-php artisan sirius-builder:inspect --model=Product --json
+php artisan sirius-cruddy:inspect --model=Product --json
 ```
 
 Accept a discovered relative name such as `'Admin\Product'` or a fully qualified name. Read JSON only on exit 0. Inspection reports metadata. It does not author an import file.

@@ -5,8 +5,8 @@ declare(strict_types=1);
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Sirius\LaravelBuilder\Schema\SchemaInspectionException;
-use Sirius\LaravelBuilder\Schema\SchemaInspector;
+use Sirius\Cruddy\Schema\SchemaInspectionException;
+use Sirius\Cruddy\Schema\SchemaInspector;
 use Tests\Fixtures\Discovery\Models\Admin\Category;
 
 it('uses resolved model tables and the selected connection with prefixes and custom keys', function (): void {

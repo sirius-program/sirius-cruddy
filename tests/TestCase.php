@@ -101,7 +101,7 @@ abstract class TestCase extends Orchestra
         ]);
         if (!($this instanceof DatabaseTestCase) && DatabaseConnections::selectedDriver() !== 'sqlite') {
             $configuration = DatabaseConnections::configuration(DatabaseConnections::selectedDriver());
-            $this->databasePrefix = 'builder_' . bin2hex(random_bytes(12)) . '_';
+            $this->databasePrefix = 'cruddy_' . bin2hex(random_bytes(12)) . '_';
             $configuration['prefix'] = $this->databasePrefix;
             $app['config']->set('database.connections.testing', $configuration);
         }

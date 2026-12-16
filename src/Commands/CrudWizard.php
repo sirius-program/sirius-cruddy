@@ -2,28 +2,28 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Commands;
+namespace Sirius\Cruddy\Commands;
 
 use Illuminate\Console\OutputStyle;
 use Illuminate\Console\View\Components\Factory;
 use InvalidArgumentException;
-use Sirius\LaravelBuilder\Definitions\FieldDefinition;
-use Sirius\LaravelBuilder\Definitions\FieldPlan;
-use Sirius\LaravelBuilder\Definitions\Layout;
-use Sirius\LaravelBuilder\Definitions\ModelDefinition;
-use Sirius\LaravelBuilder\Definitions\Operation;
-use Sirius\LaravelBuilder\Definitions\OperationSelection;
-use Sirius\LaravelBuilder\Definitions\PolicyDefinition;
-use Sirius\LaravelBuilder\Definitions\ResourceDefinition;
-use Sirius\LaravelBuilder\Definitions\ResourceIdentity;
-use Sirius\LaravelBuilder\Definitions\RouteDefinition;
-use Sirius\LaravelBuilder\Discovery\BreadcrumbTargets;
-use Sirius\LaravelBuilder\Discovery\ModelDiscovery;
-use Sirius\LaravelBuilder\Generators\ArtifactManifest;
-use Sirius\LaravelBuilder\Generators\ArtifactWriter;
-use Sirius\LaravelBuilder\Generators\ResourceArtifacts;
-use Sirius\LaravelBuilder\Support\ResourceNamer;
-use Sirius\LaravelBuilder\Support\SelectedModel;
+use Sirius\Cruddy\Definitions\FieldDefinition;
+use Sirius\Cruddy\Definitions\FieldPlan;
+use Sirius\Cruddy\Definitions\Layout;
+use Sirius\Cruddy\Definitions\ModelDefinition;
+use Sirius\Cruddy\Definitions\Operation;
+use Sirius\Cruddy\Definitions\OperationSelection;
+use Sirius\Cruddy\Definitions\PolicyDefinition;
+use Sirius\Cruddy\Definitions\ResourceDefinition;
+use Sirius\Cruddy\Definitions\ResourceIdentity;
+use Sirius\Cruddy\Definitions\RouteDefinition;
+use Sirius\Cruddy\Discovery\BreadcrumbTargets;
+use Sirius\Cruddy\Discovery\ModelDiscovery;
+use Sirius\Cruddy\Generators\ArtifactManifest;
+use Sirius\Cruddy\Generators\ArtifactWriter;
+use Sirius\Cruddy\Generators\ResourceArtifacts;
+use Sirius\Cruddy\Support\ResourceNamer;
+use Sirius\Cruddy\Support\SelectedModel;
 
 use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\multiselect;
@@ -37,14 +37,14 @@ final class CrudWizard
     public function run(OutputStyle $output, bool $dryRun = false, ?string $requestedModel = null, ?string $import = null, ?string $export = null, array $overwrites = [], bool $interactive = true): int
     {
         $fieldQuestions = new WizardFields(new Factory($output));
-        $models = app(ModelDiscovery::class)->discover(base_path(config('sirius-builder.paths.models')));
+        $models = app(ModelDiscovery::class)->discover(base_path(config('sirius-cruddy.paths.models')));
         if (!$models) {
             throw new InvalidArgumentException(__('No Eloquent models found in the configured models directory.'));
         }
 
-        $testNamespace = config('sirius-builder.tests.namespace', 'Crud');
+        $testNamespace = config('sirius-cruddy.tests.namespace', 'Crud');
         if (!is_string($testNamespace)) {
-            throw new InvalidArgumentException(__('Configure sirius-builder.tests.namespace as a PHP namespace string.'));
+            throw new InvalidArgumentException(__('Configure sirius-cruddy.tests.namespace as a PHP namespace string.'));
         }
         $namer = new ResourceNamer($testNamespace);
 
@@ -217,8 +217,8 @@ final class CrudWizard
             'layout'     => Layout::cases()[0]->value,
             'operations' => array_column(OperationSelection::available($definition->softDeletes), 'value'),
             'routes'     => [
-                'url'  => '/' . trim(config('sirius-builder.routes.prefix') . $identity->routes->urlPrefix, '/'),
-                'name' => config('sirius-builder.routes.name_prefix') . $identity->routes->namePrefix,
+                'url'  => '/' . trim(config('sirius-cruddy.routes.prefix') . $identity->routes->urlPrefix, '/'),
+                'name' => config('sirius-cruddy.routes.name_prefix') . $identity->routes->namePrefix,
                 'auth' => true,
             ],
             'policy'  => ['enforce' => true, 'class' => $policy, 'scaffold' => $policy === null],

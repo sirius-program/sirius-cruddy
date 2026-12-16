@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Generators;
+namespace Sirius\Cruddy\Generators;
 
 use Illuminate\Support\Facades\Blade;
 use RuntimeException;

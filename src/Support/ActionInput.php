@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Support;
+namespace Sirius\Cruddy\Support;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use LogicException;
-use Sirius\LaravelBuilder\Definitions\FieldPlan;
-use Sirius\LaravelBuilder\Definitions\FieldType;
-use Sirius\LaravelBuilder\Inference\ValueNormalizer;
+use Sirius\Cruddy\Definitions\FieldPlan;
+use Sirius\Cruddy\Definitions\FieldType;
+use Sirius\Cruddy\Inference\ValueNormalizer;
 
 final class ActionInput
 {

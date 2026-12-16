@@ -6,8 +6,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Sirius\LaravelBuilder\Generators\ArtifactManifest;
-use Sirius\LaravelBuilder\Support\SkillInstaller;
+use Sirius\Cruddy\Generators\ArtifactManifest;
+use Sirius\Cruddy\Support\SkillInstaller;
 use Symfony\Component\Console\Tester\CommandTester;
 
 it('uses inspection to author and preview a noninteractive import without an export', function (): void {
@@ -21,7 +21,7 @@ it('uses inspection to author and preview a noninteractive import without an exp
     DB::table('wizard_entries')->insert(['email' => 'private@example.test']);
 
     $web = file_get_contents(base_path('routes/web.php'));
-    $inspect = new CommandTester(Artisan::all()['sirius-builder:inspect']);
+    $inspect = new CommandTester(Artisan::all()['sirius-cruddy:inspect']);
 
     DB::enableQueryLog();
 
@@ -97,7 +97,7 @@ it('uses inspection to author and preview a noninteractive import without an exp
 
 it('fails with a machine-readable error for an unavailable model', function (): void {
     prepareWizardModel();
-    $command = new CommandTester(Artisan::all()['sirius-builder:inspect']);
+    $command = new CommandTester(Artisan::all()['sirius-cruddy:inspect']);
     expect($command->execute(['--model' => 'Missing', '--json' => true]))->toBe(1)
         ->and(json_decode($command->getDisplay(), true, flags: JSON_THROW_ON_ERROR)['error'])->toContain('Unknown model');
 });
@@ -111,7 +111,7 @@ it('rejects other hidden paths and traversal through temporary files', function 
 
 it('previews and installs the complete skill for both agents and preserves customized references', function (): void {
     $args = ['--agent' => ['codex', 'claude-code'], '--no-interaction' => true];
-    $command = 'sirius-builder:skills:install';
+    $command = 'sirius-cruddy:skills:install';
     $skill = SkillInstaller::NAME;
     $codex = base_path(".agents/skills/$skill");
     $claude = base_path(".claude/skills/$skill");
@@ -142,7 +142,7 @@ it('previews and installs the complete skill for both agents and preserves custo
         ->assertSuccessful();
 
     expect(file_get_contents($file))->not->toBe('Local instructions')
-        ->and(file_get_contents(glob($codex . '/.sirius-builder-backups/*/references/generation.md')[0]))->toBe('Local instructions');
+        ->and(file_get_contents(glob($codex . '/.sirius-cruddy-backups/*/references/generation.md')[0]))->toBe('Local instructions');
 });
 
 it('upgrades owned files, retires obsolete references and rejects stale previews', function (): void {
@@ -175,7 +175,7 @@ it('upgrades owned files, retires obsolete references and rejects stale previews
 it('does not compete with Boost ownership or install to arbitrary agents', function (): void {
     file_put_contents(base_path('boost.json'), json_encode(['agents' => ['codex'], 'skills' => [SkillInstaller::NAME]], JSON_THROW_ON_ERROR));
     foreach (['codex', '../outside'] as $agent) {
-        $this->artisan('sirius-builder:skills:install', ['--agent' => [$agent], '--no-interaction' => true])->assertFailed();
+        $this->artisan('sirius-cruddy:skills:install', ['--agent' => [$agent], '--no-interaction' => true])->assertFailed();
     }
     expect(is_dir(base_path('.agents')))->toBeFalse();
 });

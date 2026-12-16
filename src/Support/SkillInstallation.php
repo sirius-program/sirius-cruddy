@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Support;
+namespace Sirius\Cruddy\Support;
 
 final readonly class SkillInstallation
 {

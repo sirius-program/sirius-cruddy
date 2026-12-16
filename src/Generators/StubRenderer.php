@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Generators;
+namespace Sirius\Cruddy\Generators;
 
 use InvalidArgumentException;
 use RuntimeException;
@@ -50,9 +50,9 @@ final class StubRenderer
     /** @return array<string,string> Package source => consumer destination. */
     public function publishPaths(): array
     {
-        $directory = config('sirius-builder.paths.stubs');
+        $directory = config('sirius-cruddy.paths.stubs');
         if (!is_string($directory) || !preg_match('~^[\w-]+(?:[/\\\\][\w.-]+)*$~D', $directory) || in_array('..', explode('/', str_replace('\\', '/', $directory)), true)) {
-            throw new InvalidArgumentException('Configure a relative sirius-builder.paths.stubs directory without traversal.');
+            throw new InvalidArgumentException('Configure a relative sirius-cruddy.paths.stubs directory without traversal.');
         }
 
         $path = base_path();

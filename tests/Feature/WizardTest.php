@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Prompts\Key;
 use Laravel\Prompts\Prompt;
-use Sirius\LaravelBuilder\Commands\CrudWizard;
+use Sirius\Cruddy\Commands\CrudWizard;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -64,7 +64,7 @@ it('accepts a read-only preview using rich keyboard prompts', function (): void 
 
 it('rejects empty model discovery before prompting', function (): void {
     mkdir(app_path('EmptyModels'));
-    config()->set('sirius-builder.paths.models', 'app/EmptyModels');
+    config()->set('sirius-cruddy.paths.models', 'app/EmptyModels');
     $this->artisan('make:crud')->expectsOutputToContain('No Eloquent models')->assertFailed();
 });
 

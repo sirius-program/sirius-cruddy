@@ -37,7 +37,7 @@ final class ArchitectureRules
             }
             $prefixes = $package ? ['App\\'] : [];
             if ($pure) {
-                $prefixes = [...$prefixes, 'Illuminate\\', 'Livewire\\', 'Sirius\\Ui\\', 'Symfony\\', 'Sirius\\LaravelBuilder\\Commands\\', 'Sirius\\LaravelBuilder\\Generators\\', 'Sirius\\LaravelBuilder\\Discovery\\', 'Sirius\\LaravelBuilder\\Schema\\', 'Sirius\\LaravelBuilder\\Support\\', 'PDO', 'SplFileObject', 'DirectoryIterator', 'FilesystemIterator', 'RecursiveDirectoryIterator'];
+                $prefixes = [...$prefixes, 'Illuminate\\', 'Livewire\\', 'Sirius\\Ui\\', 'Symfony\\', 'Sirius\\Cruddy\\Commands\\', 'Sirius\\Cruddy\\Generators\\', 'Sirius\\Cruddy\\Discovery\\', 'Sirius\\Cruddy\\Schema\\', 'Sirius\\Cruddy\\Support\\', 'PDO', 'SplFileObject', 'DirectoryIterator', 'FilesystemIterator', 'RecursiveDirectoryIterator'];
             }
             if ($layer === 'Actions') {
                 $prefixes = [...$prefixes, 'Livewire\\', 'Illuminate\\View\\', 'Illuminate\\Contracts\\View\\'];

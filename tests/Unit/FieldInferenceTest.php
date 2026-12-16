@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-use Sirius\LaravelBuilder\Definitions\EnumDefinition;
-use Sirius\LaravelBuilder\Definitions\FieldPlan;
-use Sirius\LaravelBuilder\Definitions\FieldType;
-use Sirius\LaravelBuilder\Definitions\IndexDefinition;
-use Sirius\LaravelBuilder\Definitions\TableDefinition;
-use Sirius\LaravelBuilder\Definitions\ValidationConstraint;
-use Sirius\LaravelBuilder\Definitions\ValidationDefinition;
-use Sirius\LaravelBuilder\Inference\EnumOptions;
-use Sirius\LaravelBuilder\Inference\FieldInference;
-use Sirius\LaravelBuilder\Inference\FieldPlanner;
-use Sirius\LaravelBuilder\Inference\RuleParser;
+use Sirius\Cruddy\Definitions\EnumDefinition;
+use Sirius\Cruddy\Definitions\FieldPlan;
+use Sirius\Cruddy\Definitions\FieldType;
+use Sirius\Cruddy\Definitions\IndexDefinition;
+use Sirius\Cruddy\Definitions\TableDefinition;
+use Sirius\Cruddy\Definitions\ValidationConstraint;
+use Sirius\Cruddy\Definitions\ValidationDefinition;
+use Sirius\Cruddy\Inference\EnumOptions;
+use Sirius\Cruddy\Inference\FieldInference;
+use Sirius\Cruddy\Inference\FieldPlanner;
+use Sirius\Cruddy\Inference\RuleParser;
 use Tests\Fixtures\Discovery\Enums\Status;
 use Tests\Support\FieldFixtures;
 

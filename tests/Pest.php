@@ -21,7 +21,7 @@ function prepareWizardModel(array $fillable = [], array $guarded = []): string
     $source = $directory . '/' . $name . '.php';
     file_put_contents($source, '<?php namespace App\Models; final class ' . $name . ' extends \Illuminate\Database\Eloquent\Model { protected $fillable = ' . var_export($fillable, true) . '; protected $guarded = ' . var_export($guarded, true) . '; protected $table = "wizard_entries"; }');
     require $source;
-    config()->set('sirius-builder.paths.models', 'app/WizardModels');
+    config()->set('sirius-cruddy.paths.models', 'app/WizardModels');
     Schema::create('wizard_entries', static function (Blueprint $table): void {
         $table->id();
     });

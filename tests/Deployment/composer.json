@@ -7,7 +7,7 @@
         "ezyang/htmlpurifier": "^4.18"
     },
     "require-dev": {
-        "sirius/laravel-builder": "@dev"
+        "sirius/cruddy": "@dev"
     },
     "autoload": {
         "psr-4": {

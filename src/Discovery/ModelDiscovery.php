@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Discovery;
+namespace Sirius\Cruddy\Discovery;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Sirius\LaravelBuilder\Definitions\ModelDefinition;
+use Sirius\Cruddy\Definitions\ModelDefinition;
 
 final readonly class ModelDiscovery
 {

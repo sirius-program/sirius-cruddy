@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Inference;
+namespace Sirius\Cruddy\Inference;
 
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use JsonException;
-use Sirius\LaravelBuilder\Definitions\FieldPlan;
-use Sirius\LaravelBuilder\Definitions\FieldType;
+use Sirius\Cruddy\Definitions\FieldPlan;
+use Sirius\Cruddy\Definitions\FieldType;
 
 final class ValueNormalizer
 {

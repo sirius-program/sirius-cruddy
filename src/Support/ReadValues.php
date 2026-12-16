@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Support;
+namespace Sirius\Cruddy\Support;
 
 use Illuminate\Database\Eloquent\Model;
-use Sirius\LaravelBuilder\Definitions\FieldPlan;
-use Sirius\LaravelBuilder\Definitions\FieldType;
-use Sirius\LaravelBuilder\Inference\ValueNormalizer;
+use Sirius\Cruddy\Definitions\FieldPlan;
+use Sirius\Cruddy\Definitions\FieldType;
+use Sirius\Cruddy\Inference\ValueNormalizer;
 
 final class ReadValues
 {

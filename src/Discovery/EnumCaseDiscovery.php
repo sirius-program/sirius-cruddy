@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Discovery;
+namespace Sirius\Cruddy\Discovery;
 
 use BackedEnum;
 use ReflectionEnum;
-use Sirius\LaravelBuilder\Definitions\EnumDefinition;
+use Sirius\Cruddy\Definitions\EnumDefinition;
 
 final class EnumCaseDiscovery
 {

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Sirius Laravel Builder"
-  short_description: "Generate and customize Laravel Livewire CRUD resources"
-  default_prompt: "Use $sirius-laravel-builder-development to create a Product CRUD with Artisan and integrate it into the application."

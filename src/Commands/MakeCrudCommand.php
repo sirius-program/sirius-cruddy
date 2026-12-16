@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Commands;
+namespace Sirius\Cruddy\Commands;
 
 use Illuminate\Console\Command;
-use Sirius\LaravelBuilder\Support\Preflight;
+use Sirius\Cruddy\Support\Preflight;
 
 final class MakeCrudCommand extends Command
 {

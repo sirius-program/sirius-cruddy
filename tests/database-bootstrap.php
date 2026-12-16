@@ -10,4 +10,4 @@ try {
     fwrite(STDERR, "Cannot load .env.database; ask the owner to check its syntax and file permissions.\n");
     exit(1);
 }
-define('BUILDER_DATABASE_TESTS', true);
+define('CRUDDY_DATABASE_TESTS', true);

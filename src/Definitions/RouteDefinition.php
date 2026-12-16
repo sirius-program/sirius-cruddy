@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Definitions;
+namespace Sirius\Cruddy\Definitions;
 
 final readonly class RouteDefinition
 {

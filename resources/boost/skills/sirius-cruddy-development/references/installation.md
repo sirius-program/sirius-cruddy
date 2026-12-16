@@ -5,11 +5,11 @@ Use the application's PHP executable, container or Sail wrapper from its root. I
 Install only missing compatible packages within the task's authorization. Respect configured path repositories for local development.
 
 ```sh
-composer require --dev sirius/laravel-builder
+composer require --dev sirius/cruddy
 composer require sirius/ui
 ```
 
-Builder belongs in require-dev. Keep Sirius UI, Livewire and any required runtime packages (including HTML Purifier for rich text) available in production. Check layouts, asset imports and existing test tooling. Prefer the project's existing setup.
+Cruddy belongs in require-dev. Keep Sirius UI, Livewire and any required runtime packages (including HTML Purifier for rich text) available in production. Check layouts, asset imports and existing test tooling. Prefer the project's existing setup.
 
 ## Model and schema
 

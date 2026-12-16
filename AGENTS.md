@@ -1,8 +1,8 @@
-# Sirius Laravel Builder working rules
+# Sirius Cruddy working rules
 
 ## Scope and workflow
 
-- Follow `../sirius-laravel-builder-docs/IMPLEMENTATION_PLAN.md`. Implement only the phase(s) the owner requests. Phase 0 establishes the baseline; it does not implement `make:crud`.
+- Follow `../sirius-cruddy-docs/IMPLEMENTATION_PLAN.md`. Implement only the phase(s) the owner requests. Phase 0 establishes the baseline; it does not implement `make:crud`.
 - Keep docs in English. Update feature documentation, both relevant READMEs, and the implementation evidence log after every phase. Keep this package's README minimal and point usage readers to the docs.
 - Run `composer test` in every changed project after each phase, including docs-only changes. Also run affected browser tests and asset builds when UI changes. Record actual results; never mark blocked or unexecuted checks as passed.
 - Read applicable skills and existing conventions. The Sirius UI skill installation and UI dependency integration are Phase 1 tasks.
@@ -10,7 +10,7 @@
 
 ## Architecture
 
-- Use `Sirius\LaravelBuilder` under `src/`. Commands orchestrate; Discovery discovers; Schema reads metadata; Definitions hold typed data; Inference suggests mappings; Generators render and write files.
+- Use `Sirius\Cruddy` under `src/`. Commands orchestrate; Discovery discovers; Schema reads metadata; Definitions hold typed data; Inference suggests mappings; Generators render and write files.
 - Definitions and Inference must be independent of commands, UI, database access, service-location, and filesystem access. Do not couple package source to concrete consumer `App` classes.
 - Generated `App\Actions` classes own authorized, validated persistence and expose `handle()` as their only public business entry point (constructors excepted).
 - Livewire components may read through scoped Eloquent queries but delegate mutations to actions. Blade views must not access the database.
@@ -72,5 +72,5 @@ The owner runs all tests and manual verification in `sirius-laravel-builder-test
 
 ## Production runtime
 
-- Install Builder in the application's Composer require-dev. Generated PHP, Blade, routes and translations must work with Builder removed. Generate only the validation and conversion methods needed by the selected fields, and use application translations under the sirius-crud group.
+- Install Cruddy in the application's Composer require-dev. Generated PHP, Blade, routes and translations must work with Cruddy removed. Generate only the validation and conversion methods needed by the selected fields, and use application translations under the sirius-crud group.
 - Verify runtime dependency changes with the isolated `composer test:deployment` fixture. It generates using the wizard and boots a fresh process after a real Composer production installation.

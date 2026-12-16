@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
-use Sirius\LaravelBuilder\Definitions\IndexDefinition;
-use Sirius\LaravelBuilder\Schema\SchemaInspector;
+use Sirius\Cruddy\Definitions\IndexDefinition;
+use Sirius\Cruddy\Schema\SchemaInspector;
 use Tests\Fixtures\Discovery\Models\Admin\Category;
 use Tests\Support\DatabaseConnections;
 
@@ -17,7 +17,7 @@ it('inspects equivalent schemas on real engines without modifying rows or schema
         throw new RuntimeException('Cannot connect to the isolated ' . $driver . ' test database; check owner configuration.');
     }
     $schema = $connection->getSchemaBuilder();
-    $table = 'builder_' . bin2hex(random_bytes(6));
+    $table = 'cruddy_' . bin2hex(random_bytes(6));
     $parent = $table . '_parent';
     $created = [];
     try {
@@ -82,7 +82,7 @@ it('inspects equivalent schemas on real engines without modifying rows or schema
 if (array_intersect(DatabaseConnections::schemaDrivers(), ['mysql', 'mariadb']) !== []) {
     it('reads native enum values including punctuation', function (string $driver): void {
         $connection = DB::connection($driver);
-        $table = 'builder_' . bin2hex(random_bytes(6));
+        $table = 'cruddy_' . bin2hex(random_bytes(6));
         $schema = $connection->getSchemaBuilder();
         try {
             $connection->statement("create table {$table} (id bigint auto_increment primary key, status enum('draft', 'it''s ready', 'a,b', '') not null)");
@@ -98,7 +98,7 @@ if (array_intersect(DatabaseConnections::schemaDrivers(), ['mysql', 'mariadb']) 
 if (in_array('pgsql', DatabaseConnections::schemaDrivers(), true)) {
     it('resolves PostgreSQL enum types and identity columns in a custom schema', function (): void {
         $connection = DB::connection('pgsql');
-        $namespace = 'builder_' . bin2hex(random_bytes(6));
+        $namespace = 'cruddy_' . bin2hex(random_bytes(6));
         $connection->statement('create schema ' . $namespace);
         try {
             $connection->statement("create type {$namespace}.status as enum ('draft', 'it''s ready', 'a,b', '')");
@@ -118,7 +118,7 @@ if (in_array('pgsql', DatabaseConnections::schemaDrivers(), true)) {
 if (array_diff(DatabaseConnections::schemaDrivers(), ['testing']) !== []) {
     it('handles connection prefixes without applying them twice', function (string $driver): void {
         $base = config('database.connections.' . $driver);
-        $prefix = 'builder_' . bin2hex(random_bytes(6)) . '_';
+        $prefix = 'cruddy_' . bin2hex(random_bytes(6)) . '_';
         config(['database.connections.prefixed' => [...$base, 'prefix' => $prefix]]);
         $connection = DB::connection('prefixed');
         $schema = $connection->getSchemaBuilder();

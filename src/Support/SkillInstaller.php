@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Support;
+namespace Sirius\Cruddy\Support;
 
 use Illuminate\Filesystem\Filesystem;
 use JsonException;
@@ -10,9 +10,9 @@ use RuntimeException;
 
 final readonly class SkillInstaller
 {
-    public const string NAME = 'sirius-laravel-builder-development';
+    public const string NAME = 'sirius-cruddy-development';
 
-    private const string MANIFEST = '.sirius-builder-skill.json';
+    private const string MANIFEST = '.sirius-cruddy-skill.json';
 
     /** @var array<string, string> */
     private const array AGENTS = ['codex' => '.agents/skills', 'claude-code' => '.claude/skills'];
@@ -38,7 +38,7 @@ final readonly class SkillInstaller
 
         $source ??= dirname(__DIR__, 2) . '/resources/boost/skills/' . self::NAME;
         if (!is_file($source . '/SKILL.md')) {
-            throw new RuntimeException('The bundled skill is missing. Reinstall the Sirius Laravel Builder package.');
+            throw new RuntimeException('The bundled skill is missing. Reinstall the Sirius Cruddy package.');
         }
 
         $contents = [];
@@ -81,7 +81,7 @@ final readonly class SkillInstaller
             $changes[$relative] = ['action' => $action, 'before' => $before, 'content' => $content];
         }
 
-        $manifest = json_encode(['owner' => 'sirius/laravel-builder', 'schema' => 1, 'bundle' => hash('sha256', json_encode($hashes, JSON_THROW_ON_ERROR)), 'files' => $hashes], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+        $manifest = json_encode(['owner' => 'sirius/cruddy', 'schema' => 1, 'bundle' => hash('sha256', json_encode($hashes, JSON_THROW_ON_ERROR)), 'files' => $hashes], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
         $manifestPath = $destination . '/' . self::MANIFEST;
         $manifestBefore = is_file($manifestPath) ? hash_file('sha256', $manifestPath) : null;
         if ($manifestBefore === false) {
@@ -116,7 +116,7 @@ final readonly class SkillInstaller
             }
         }
 
-        $backup = '.sirius-builder-backups/' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
+        $backup = '.sirius-cruddy-backups/' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4));
         foreach ($plan->changes as $relative => $change) {
             if ($change['action'] === 'unchanged') {
                 continue;
@@ -163,7 +163,7 @@ final readonly class SkillInstaller
         }
 
         $data = $this->readJson($path);
-        if (($data['owner'] ?? null) !== 'sirius/laravel-builder' || ($data['schema'] ?? null) !== 1 || !is_array($data['files'] ?? null)) {
+        if (($data['owner'] ?? null) !== 'sirius/cruddy' || ($data['schema'] ?? null) !== 1 || !is_array($data['files'] ?? null)) {
             throw new RuntimeException('Invalid skill ownership manifest. Restore it from version control before updating.');
         }
 

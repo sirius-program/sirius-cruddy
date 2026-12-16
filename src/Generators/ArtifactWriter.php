@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Generators;
+namespace Sirius\Cruddy\Generators;
 
 use RuntimeException;
 use Throwable;
@@ -17,7 +17,7 @@ class ArtifactWriter
         }
 
         $temps = $backups = $written = $directories = [];
-        $lock = fopen(sys_get_temp_dir() . '/sirius-builder-' . hash('sha256', (string) realpath($manifest->root)) . '.lock', 'c');
+        $lock = fopen(sys_get_temp_dir() . '/sirius-cruddy-' . hash('sha256', (string) realpath($manifest->root)) . '.lock', 'c');
         if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
             throw new RuntimeException('Another generator is active or the generation lock is unavailable.');
         }

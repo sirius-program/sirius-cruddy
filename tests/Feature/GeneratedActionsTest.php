@@ -26,19 +26,19 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Reactive;
 use Livewire\Livewire;
-use Sirius\LaravelBuilder\Definitions\FieldType;
-use Sirius\LaravelBuilder\Definitions\Layout;
-use Sirius\LaravelBuilder\Definitions\ModelDefinition;
-use Sirius\LaravelBuilder\Definitions\Operation;
-use Sirius\LaravelBuilder\Definitions\OperationSelection;
-use Sirius\LaravelBuilder\Definitions\ResourceDefinition;
-use Sirius\LaravelBuilder\Generators\ArtifactWriter;
-use Sirius\LaravelBuilder\Generators\ResourceArtifacts;
-use Sirius\LaravelBuilder\Inference\FieldPlanner;
-use Sirius\LaravelBuilder\Schema\SchemaInspector;
-use Sirius\LaravelBuilder\Support\ActionInput;
-use Sirius\LaravelBuilder\Support\ReadValues;
-use Sirius\LaravelBuilder\Support\ResourceNamer;
+use Sirius\Cruddy\Definitions\FieldType;
+use Sirius\Cruddy\Definitions\Layout;
+use Sirius\Cruddy\Definitions\ModelDefinition;
+use Sirius\Cruddy\Definitions\Operation;
+use Sirius\Cruddy\Definitions\OperationSelection;
+use Sirius\Cruddy\Definitions\ResourceDefinition;
+use Sirius\Cruddy\Generators\ArtifactWriter;
+use Sirius\Cruddy\Generators\ResourceArtifacts;
+use Sirius\Cruddy\Inference\FieldPlanner;
+use Sirius\Cruddy\Schema\SchemaInspector;
+use Sirius\Cruddy\Support\ActionInput;
+use Sirius\Cruddy\Support\ReadValues;
+use Sirius\Cruddy\Support\ResourceNamer;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\Fixtures\ActionEntry;
 use Tests\Support\ArchitectureRules;
@@ -134,7 +134,7 @@ it('executes generated actions with scoped keys, policy decisions and validated 
     require app_path('Validation/EntryValidation.php');
 
     foreach ($manifest->files as $path => $file) {
-        expect($file['after'])->not->toContain('Sirius\LaravelBuilder', 'sirius-builder::');
+        expect($file['after'])->not->toContain('Sirius\Cruddy', 'sirius-cruddy::');
 
         if (str_starts_with($path, 'app/Actions/')) {
             expect($file['after'])->not->toContain('ColumnDefinition', 'FieldPlan', 'ActionInput::');

@@ -113,15 +113,15 @@ jobs:
                   composer update --prefer-lowest --prefer-stable --no-install --no-scripts --no-interaction --no-progress
                   for package in laravel/framework livewire/livewire sirius/ui; do
                       version=$(composer show --locked "$package" --format=json | jq -r '.versions[0]')
-                      echo "--with=$package:$version" >> "$RUNNER_TEMP/builder-runtime-pins"
+                      echo "--with=$package:$version" >> "$RUNNER_TEMP/cruddy-runtime-pins"
                   done
 
             - name: Install dependencies
               shell: bash
               run: |
                   pins=()
-                  if [[ -f "$RUNNER_TEMP/builder-runtime-pins" ]]; then
-                      mapfile -t pins < "$RUNNER_TEMP/builder-runtime-pins"
+                  if [[ -f "$RUNNER_TEMP/cruddy-runtime-pins" ]]; then
+                      mapfile -t pins < "$RUNNER_TEMP/cruddy-runtime-pins"
                   fi
                   composer update "${pins[@]}" --prefer-dist --no-interaction --no-progress
 
@@ -139,7 +139,7 @@ jobs:
             mysql:
                 image: mysql:8.4
                 env:
-                    MYSQL_DATABASE: sirius_builder_test
+                    MYSQL_DATABASE: sirius_cruddy_test
                     MYSQL_USER: sirius_test
                     MYSQL_PASSWORD: ci-only-password
                     MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
@@ -153,20 +153,20 @@ jobs:
             postgres:
                 image: postgres:17
                 env:
-                    POSTGRES_DB: sirius_builder_test
+                    POSTGRES_DB: sirius_cruddy_test
                     POSTGRES_USER: sirius_test
                     POSTGRES_PASSWORD: ci-only-password
                 ports:
                     - 5432:5432
                 options: >-
-                    --health-cmd "pg_isready -U sirius_test -d sirius_builder_test"
+                    --health-cmd "pg_isready -U sirius_test -d sirius_cruddy_test"
                     --health-interval 10s
                     --health-timeout 5s
                     --health-retries 5
             mariadb:
                 image: mariadb:11.4
                 env:
-                    MARIADB_DATABASE: sirius_builder_test
+                    MARIADB_DATABASE: sirius_cruddy_test
                     MARIADB_USER: sirius_test
                     MARIADB_PASSWORD: ci-only-password
                     MARIADB_RANDOM_ROOT_PASSWORD: 'yes'
@@ -181,17 +181,17 @@ jobs:
             BUILDER_TEST_DRIVER: ${{ matrix.database }}
             BUILDER_TEST_MYSQL_HOST: 127.0.0.1
             BUILDER_TEST_MYSQL_PORT: 3308
-            BUILDER_TEST_MYSQL_DATABASE: sirius_builder_test
+            BUILDER_TEST_MYSQL_DATABASE: sirius_cruddy_test
             BUILDER_TEST_MYSQL_USERNAME: sirius_test
             BUILDER_TEST_MYSQL_PASSWORD: ci-only-password
             BUILDER_TEST_PGSQL_HOST: 127.0.0.1
             BUILDER_TEST_PGSQL_PORT: 5432
-            BUILDER_TEST_PGSQL_DATABASE: sirius_builder_test
+            BUILDER_TEST_PGSQL_DATABASE: sirius_cruddy_test
             BUILDER_TEST_PGSQL_USERNAME: sirius_test
             BUILDER_TEST_PGSQL_PASSWORD: ci-only-password
             BUILDER_TEST_MARIADB_HOST: 127.0.0.1
             BUILDER_TEST_MARIADB_PORT: 3307
-            BUILDER_TEST_MARIADB_DATABASE: sirius_builder_test
+            BUILDER_TEST_MARIADB_DATABASE: sirius_cruddy_test
             BUILDER_TEST_MARIADB_USERNAME: sirius_test
             BUILDER_TEST_MARIADB_PASSWORD: ci-only-password
         steps:

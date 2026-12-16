@@ -28,7 +28,7 @@ it('isolates database connections and application artifacts', function (): void 
     if ($driver === 'sqlite') {
         expect(DB::connection()->getDatabaseName())->toBe(':memory:');
     } else {
-        expect(DB::connection()->getTablePrefix())->toMatch('/^builder_[a-f0-9]{24}_$/');
+        expect(DB::connection()->getTablePrefix())->toMatch('/^cruddy_[a-f0-9]{24}_$/');
     }
     expect(base_path())->toBe($this->sandbox);
     expect(array_keys(config('database.connections')))->toBe(['testing']);

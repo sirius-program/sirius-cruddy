@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use Sirius\LaravelBuilder\Definitions\ColumnDefinition;
-use Sirius\LaravelBuilder\Definitions\TableDefinition;
+use Sirius\Cruddy\Definitions\ColumnDefinition;
+use Sirius\Cruddy\Definitions\TableDefinition;
 
 final class FieldFixtures
 {

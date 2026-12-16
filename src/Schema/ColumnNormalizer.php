@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Schema;
+namespace Sirius\Cruddy\Schema;
 
-use Sirius\LaravelBuilder\Definitions\ColumnDefinition;
+use Sirius\Cruddy\Definitions\ColumnDefinition;
 
 final class ColumnNormalizer
 {

@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Support;
+namespace Sirius\Cruddy\Support;
 
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Filesystem\Filesystem;
 use Livewire\Component;
-use Sirius\LaravelBuilder\Schema\ConnectionCheck;
+use Sirius\Cruddy\Schema\ConnectionCheck;
 use Sirius\Ui\SiriusUiServiceProvider;
 
 class Preflight
@@ -30,15 +30,15 @@ class Preflight
             }
         }
         foreach (['models', 'enums', 'stubs', 'routes'] as $key) {
-            $relative = $this->config->get('sirius-builder.paths.' . $key);
+            $relative = $this->config->get('sirius-cruddy.paths.' . $key);
             if (!is_string($relative) || $relative === '' || preg_match('~(^[/\\\\]|^[A-Za-z]:|(^|[/\\\\])\.\.([/\\\\]|$))~', $relative)) {
-                $errors[] = 'Invalid sirius-builder.paths.' . $key . ': use a non-empty path relative to the application root without parent traversal.';
+                $errors[] = 'Invalid sirius-cruddy.paths.' . $key . ': use a non-empty path relative to the application root without parent traversal.';
 
                 continue;
             }
             $path = $this->app->basePath($relative);
             if ($key === 'models' && !$this->files->isDirectory($path)) {
-                $errors[] = 'Models directory not found: ' . $relative . '. Create it or update sirius-builder.paths.models.';
+                $errors[] = 'Models directory not found: ' . $relative . '. Create it or update sirius-cruddy.paths.models.';
             }
             if ($key === 'routes' && (!$this->files->isFile($path) || !is_readable($path) || !is_writable($path))) {
                 $errors[] = 'Route file must exist and be readable/writable: ' . $relative . '.';

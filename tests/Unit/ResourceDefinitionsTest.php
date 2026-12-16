@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-use Sirius\LaravelBuilder\Definitions\ArtifactDefinition;
-use Sirius\LaravelBuilder\Definitions\ArtifactKind;
-use Sirius\LaravelBuilder\Definitions\FieldDefinition;
-use Sirius\LaravelBuilder\Definitions\FieldType;
-use Sirius\LaravelBuilder\Definitions\Layout;
-use Sirius\LaravelBuilder\Definitions\ModelDefinition;
-use Sirius\LaravelBuilder\Definitions\Operation;
-use Sirius\LaravelBuilder\Definitions\OperationSelection;
-use Sirius\LaravelBuilder\Definitions\ResourceDefinition;
-use Sirius\LaravelBuilder\Support\ResourceNamer;
+use Sirius\Cruddy\Definitions\ArtifactDefinition;
+use Sirius\Cruddy\Definitions\ArtifactKind;
+use Sirius\Cruddy\Definitions\FieldDefinition;
+use Sirius\Cruddy\Definitions\FieldType;
+use Sirius\Cruddy\Definitions\Layout;
+use Sirius\Cruddy\Definitions\ModelDefinition;
+use Sirius\Cruddy\Definitions\Operation;
+use Sirius\Cruddy\Definitions\OperationSelection;
+use Sirius\Cruddy\Definitions\ResourceDefinition;
+use Sirius\Cruddy\Support\ResourceNamer;
 use Tests\Fixtures\Discovery\Models\Admin\Category;
 
 it('derives nested identity while keeping the table suggestion tied to the model', function (): void {

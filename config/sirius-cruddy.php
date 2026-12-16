@@ -6,7 +6,7 @@ return [
     'paths' => [
         'models' => 'app/Models',
         'enums'  => 'app/Enums',
-        'stubs'  => 'stubs/sirius-builder',
+        'stubs'  => 'stubs/sirius-cruddy',
         'routes' => 'routes/web.php',
     ],
 

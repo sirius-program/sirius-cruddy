@@ -2,21 +2,21 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Commands;
+namespace Sirius\Cruddy\Commands;
 
 use Illuminate\Console\View\Components\Factory;
 use InvalidArgumentException;
-use Sirius\LaravelBuilder\Definitions\FieldDefinition;
-use Sirius\LaravelBuilder\Definitions\FieldPlan;
-use Sirius\LaravelBuilder\Definitions\FieldType;
-use Sirius\LaravelBuilder\Definitions\TableDefinition;
-use Sirius\LaravelBuilder\Discovery\EnumCaseDiscovery;
-use Sirius\LaravelBuilder\Discovery\EnumDiscovery;
-use Sirius\LaravelBuilder\Inference\EnumOptions;
-use Sirius\LaravelBuilder\Inference\FieldInference;
-use Sirius\LaravelBuilder\Inference\FieldPlanner;
-use Sirius\LaravelBuilder\Inference\RuleParser;
-use Sirius\LaravelBuilder\Support\SelectedModel;
+use Sirius\Cruddy\Definitions\FieldDefinition;
+use Sirius\Cruddy\Definitions\FieldPlan;
+use Sirius\Cruddy\Definitions\FieldType;
+use Sirius\Cruddy\Definitions\TableDefinition;
+use Sirius\Cruddy\Discovery\EnumCaseDiscovery;
+use Sirius\Cruddy\Discovery\EnumDiscovery;
+use Sirius\Cruddy\Inference\EnumOptions;
+use Sirius\Cruddy\Inference\FieldInference;
+use Sirius\Cruddy\Inference\FieldPlanner;
+use Sirius\Cruddy\Inference\RuleParser;
+use Sirius\Cruddy\Support\SelectedModel;
 
 use function Laravel\Prompts\confirm;
 use function Laravel\Prompts\search;
@@ -54,7 +54,7 @@ final readonly class WizardFields
 
             $enums = [];
             if ($column->type === 'enum') {
-                foreach (app(EnumDiscovery::class)->discover(base_path(config('sirius-builder.paths.enums'))) as $enum) {
+                foreach (app(EnumDiscovery::class)->discover(base_path(config('sirius-cruddy.paths.enums'))) as $enum) {
                     $enums[$enum->className] = $enum;
                     $choices[] = $enum->className;
                 }

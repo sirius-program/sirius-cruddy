@@ -4,29 +4,29 @@ declare(strict_types=1);
 
 use App\Enums\YesNo;
 use Illuminate\Support\Facades\Blade;
-use Sirius\LaravelBuilder\Definitions\ColumnDefinition;
-use Sirius\LaravelBuilder\Definitions\EnumDefinition;
-use Sirius\LaravelBuilder\Definitions\FieldType;
-use Sirius\LaravelBuilder\Definitions\TableDefinition;
-use Sirius\LaravelBuilder\Generators\FieldRenderer;
-use Sirius\LaravelBuilder\Generators\StubRenderer;
-use Sirius\LaravelBuilder\Inference\FieldPlanner;
+use Sirius\Cruddy\Definitions\ColumnDefinition;
+use Sirius\Cruddy\Definitions\EnumDefinition;
+use Sirius\Cruddy\Definitions\FieldType;
+use Sirius\Cruddy\Definitions\TableDefinition;
+use Sirius\Cruddy\Generators\FieldRenderer;
+use Sirius\Cruddy\Generators\StubRenderer;
+use Sirius\Cruddy\Inference\FieldPlanner;
 use Sirius\Ui\SiriusUiServiceProvider;
 use Tests\Fixtures\Discovery\Enums\Status;
 
 it('publishes independent overridable templates and keeps customized files on republish', function (): void {
     $renderer = new StubRenderer;
 
-    $this->artisan('vendor:publish', ['--tag' => 'sirius-builder-stubs'])->assertSuccessful();
+    $this->artisan('vendor:publish', ['--tag' => 'sirius-cruddy-stubs'])->assertSuccessful();
 
-    $target = base_path('stubs/sirius-builder/view.stub');
+    $target = base_path('stubs/sirius-cruddy/view.stub');
     file_put_contents($target, '<main>%{content}%</main>');
-    unlink(base_path('stubs/sirius-builder/breadcrumb.stub'));
+    unlink(base_path('stubs/sirius-cruddy/breadcrumb.stub'));
 
-    $this->artisan('vendor:publish', ['--tag' => 'sirius-builder-stubs'])->assertSuccessful();
+    $this->artisan('vendor:publish', ['--tag' => 'sirius-cruddy-stubs'])->assertSuccessful();
 
     expect($renderer->render('view', ['content' => '%{content}%']))->toBe('<main>%{content}%</main>')
-        ->and(is_file(base_path('stubs/sirius-builder/breadcrumb.stub')))->toBeTrue();
+        ->and(is_file(base_path('stubs/sirius-cruddy/breadcrumb.stub')))->toBeTrue();
 
     unlink($target);
 
@@ -34,8 +34,8 @@ it('publishes independent overridable templates and keeps customized files on re
 });
 
 it('rejects broken overrides instead of generating incomplete output', function (string $override): void {
-    $this->artisan('vendor:publish', ['--tag' => 'sirius-builder-stubs'])->assertSuccessful();
-    file_put_contents(base_path('stubs/sirius-builder/view.stub'), $override);
+    $this->artisan('vendor:publish', ['--tag' => 'sirius-cruddy-stubs'])->assertSuccessful();
+    file_put_contents(base_path('stubs/sirius-cruddy/view.stub'), $override);
     expect(fn (): string => (new StubRenderer)->render('view', ['content' => 'example']))->toThrow(InvalidArgumentException::class);
 })->with(['<div/>', '%{content}%%{wrong}%', '%{content}%%{broken']);
 
@@ -112,9 +112,9 @@ it('renders parseable PHP and rejects malformed customized PHP', function (): vo
         ->and($renderer->render('pest', ['namespace' => 'Tests\Feature\Crud', 'model' => 'App\Models\User', 'access' => '', 'input' => '', 'prepare' => '', 'tests' => "it('displays a resource', fn () => expect(true)->toBeTrue());"]))->toContain("it('displays a resource'")
         ->and($renderer->render('breadcrumb', ['name' => "'examples.index'", 'parameters' => '', 'body' => "\$trail->push('Examples');"]))->toContain("Breadcrumbs::for('examples.index'");
 
-    $this->artisan('vendor:publish', ['--tag' => 'sirius-builder-stubs'])->assertSuccessful();
+    $this->artisan('vendor:publish', ['--tag' => 'sirius-cruddy-stubs'])->assertSuccessful();
 
-    file_put_contents(base_path('stubs/sirius-builder/action.stub'), "\ninvalid syntax;", FILE_APPEND);
+    file_put_contents(base_path('stubs/sirius-cruddy/action.stub'), "\ninvalid syntax;", FILE_APPEND);
     expect(fn (): string => $renderer->render('action', $context))->toThrow(InvalidArgumentException::class, 'Invalid PHP');
 
     unset($context['parameters']);
@@ -135,13 +135,13 @@ it('preserves enum option IDs and the configured Sirius namespace', function ():
 });
 
 it('publishes a complete shared display trait independently of other stubs', function (): void {
-    $this->artisan('vendor:publish', ['--tag' => 'sirius-builder-stubs'])->assertSuccessful();
+    $this->artisan('vendor:publish', ['--tag' => 'sirius-cruddy-stubs'])->assertSuccessful();
 
-    $directory = base_path('stubs/sirius-builder');
+    $directory = base_path('stubs/sirius-cruddy');
     file_put_contents($directory . '/field.stub', 'custom field');
     file_put_contents($directory . '/displays-fields.stub', 'old display');
 
-    $this->artisan('vendor:publish', ['--tag' => 'sirius-builder-display-stub', '--force' => true])->assertSuccessful();
+    $this->artisan('vendor:publish', ['--tag' => 'sirius-cruddy-display-stub', '--force' => true])->assertSuccessful();
     $trait = file_get_contents($directory . '/displays-fields.stub');
 
     expect($trait)->toContain('namespace App\Traits;', 'trait DisplaysFields', 'BigDecimal', 'HTMLPurifier')

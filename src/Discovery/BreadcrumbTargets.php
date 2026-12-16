@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Discovery;
+namespace Sirius\Cruddy\Discovery;
 
 use Diglactic\Breadcrumbs\Manager;
 use InvalidArgumentException;

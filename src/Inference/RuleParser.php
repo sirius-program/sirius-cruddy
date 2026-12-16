@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Inference;
+namespace Sirius\Cruddy\Inference;
 
 use InvalidArgumentException;
-use Sirius\LaravelBuilder\Definitions\ValidationDefinition;
+use Sirius\Cruddy\Definitions\ValidationDefinition;
 
 final class RuleParser
 {

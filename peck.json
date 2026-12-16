@@ -2,6 +2,7 @@
     "preset": "laravel",
     "ignore": {
         "words": [
+            "cruddy",
             "preflight",
             "namer",
             "richtext",

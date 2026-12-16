@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Commands;
+namespace Sirius\Cruddy\Commands;
 
 use Illuminate\Console\Command;
 use InvalidArgumentException;
-use Sirius\LaravelBuilder\Definitions\FieldDefinition;
-use Sirius\LaravelBuilder\Definitions\TableDefinition;
-use Sirius\LaravelBuilder\Discovery\BreadcrumbTargets;
-use Sirius\LaravelBuilder\Discovery\ModelDiscovery;
-use Sirius\LaravelBuilder\Inference\FieldInference;
-use Sirius\LaravelBuilder\Inference\FieldPlanner;
-use Sirius\LaravelBuilder\Schema\SchemaInspectionException;
-use Sirius\LaravelBuilder\Support\ResourceNamer;
-use Sirius\LaravelBuilder\Support\SelectedModel;
+use Sirius\Cruddy\Definitions\FieldDefinition;
+use Sirius\Cruddy\Definitions\TableDefinition;
+use Sirius\Cruddy\Discovery\BreadcrumbTargets;
+use Sirius\Cruddy\Discovery\ModelDiscovery;
+use Sirius\Cruddy\Inference\FieldInference;
+use Sirius\Cruddy\Inference\FieldPlanner;
+use Sirius\Cruddy\Schema\SchemaInspectionException;
+use Sirius\Cruddy\Support\ResourceNamer;
+use Sirius\Cruddy\Support\SelectedModel;
 use Symfony\Component\Console\Output\OutputInterface;
 
 final class InspectModelCommand extends Command
 {
-    protected $signature = 'sirius-builder:inspect
+    protected $signature = 'sirius-cruddy:inspect
         {--model= : Relative or fully qualified model class}
         {--json : Print machine-readable metadata}';
 
@@ -34,7 +34,7 @@ final class InspectModelCommand extends Command
                 throw new InvalidArgumentException('Provide a model name with --model.');
             }
 
-            $models = $discovery->discover(base_path(config('sirius-builder.paths.models')));
+            $models = $discovery->discover(base_path(config('sirius-cruddy.paths.models')));
 
             $definition = array_column($models, null, 'relativeName')[$name]
                 ?? array_column($models, null, 'className')[ltrim($name, '\\')]
@@ -42,7 +42,7 @@ final class InspectModelCommand extends Command
 
             $model = new SelectedModel($definition);
             $table = $model->inspect($model->table());
-            $identity = (new ResourceNamer(config('sirius-builder.tests.namespace', 'Crud')))->identify($definition, $table->table);
+            $identity = (new ResourceNamer(config('sirius-cruddy.tests.namespace', 'Crud')))->identify($definition, $table->table);
             $policy = $model->policy();
             $targets = $breadcrumbs->available();
 
@@ -74,7 +74,7 @@ final class InspectModelCommand extends Command
             return self::SUCCESS;
         } catch (\Throwable $exception) {
             $message = $exception instanceof InvalidArgumentException || $exception instanceof SchemaInspectionException
-                ? $exception->getMessage() : 'Inspection failed. Check the model, database connection and Builder configuration.';
+                ? $exception->getMessage() : 'Inspection failed. Check the model, database connection and Cruddy configuration.';
 
             if ($this->option('json')) {
                 $this->jsonOutput(['error' => $message]);

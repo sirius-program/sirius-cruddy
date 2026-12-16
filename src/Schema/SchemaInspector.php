@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Schema;
+namespace Sirius\Cruddy\Schema;
 
 use Illuminate\Database\Eloquent\Model;
-use Sirius\LaravelBuilder\Definitions\ForeignKeyDefinition;
-use Sirius\LaravelBuilder\Definitions\IndexDefinition;
-use Sirius\LaravelBuilder\Definitions\TableDefinition;
+use Sirius\Cruddy\Definitions\ForeignKeyDefinition;
+use Sirius\Cruddy\Definitions\IndexDefinition;
+use Sirius\Cruddy\Definitions\TableDefinition;
 use Throwable;
 
 final readonly class SchemaInspector

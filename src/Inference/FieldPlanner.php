@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Inference;
+namespace Sirius\Cruddy\Inference;
 
 use InvalidArgumentException;
-use Sirius\LaravelBuilder\Definitions\ColumnDefinition;
-use Sirius\LaravelBuilder\Definitions\EnumDefinition;
-use Sirius\LaravelBuilder\Definitions\FieldDefinition;
-use Sirius\LaravelBuilder\Definitions\FieldPlan;
-use Sirius\LaravelBuilder\Definitions\FieldType;
-use Sirius\LaravelBuilder\Definitions\TableDefinition;
-use Sirius\LaravelBuilder\Definitions\ValidationConstraint;
-use Sirius\LaravelBuilder\Definitions\ValidationDefinition;
+use Sirius\Cruddy\Definitions\ColumnDefinition;
+use Sirius\Cruddy\Definitions\EnumDefinition;
+use Sirius\Cruddy\Definitions\FieldDefinition;
+use Sirius\Cruddy\Definitions\FieldPlan;
+use Sirius\Cruddy\Definitions\FieldType;
+use Sirius\Cruddy\Definitions\TableDefinition;
+use Sirius\Cruddy\Definitions\ValidationConstraint;
+use Sirius\Cruddy\Definitions\ValidationDefinition;
 
 final readonly class FieldPlanner
 {

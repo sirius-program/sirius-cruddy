@@ -5,15 +5,15 @@ declare(strict_types=1);
 use App\Enums\Availability;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Filesystem\Filesystem;
-use Sirius\LaravelBuilder\SiriusLaravelBuilderServiceProvider;
+use Sirius\Cruddy\SiriusCruddyServiceProvider;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Process\Process;
 
-$builder = dirname(__DIR__, 2);
-$loader = require $builder . '/vendor/autoload.php';
+$packageRoot = dirname(__DIR__, 2);
+$loader = require $packageRoot . '/vendor/autoload.php';
 require __DIR__ . '/application.php';
 $browser = in_array('--browser', $argv, true);
-$runner = $browser ? dirname($builder) . '/sirius-laravel-builder-docs' : $builder;
+$runner = $browser ? $packageRoot . '-docs' : $packageRoot;
 $relative = '.phpunit.cache/acceptance' . bin2hex(random_bytes(8));
 $root = $runner . '/' . $relative;
 $files = new Filesystem;
@@ -34,13 +34,13 @@ try {
     $files->put($root . '/routes/web.php', "<?php\n");
     $files->put($root . '/resources/views/layout.blade.php', '<!DOCTYPE html><html><head>@livewireStyles<style>{!! file_get_contents(base_path("fixture-ui.css")) !!}</style></head><body>{{ $slot }}<script type="module" src="/fixture-ui.js"></script>@livewireScripts</body></html>');
 
-    $files->copy($builder . '/vendor/sirius/ui/dist/sirius.css', $root . '/fixture-ui.css');
-    $files->copy($builder . '/vendor/sirius/ui/dist/sirius.js', $root . '/fixture-ui.js');
+    $files->copy($packageRoot . '/vendor/sirius/ui/dist/sirius.css', $root . '/fixture-ui.css');
+    $files->copy($packageRoot . '/vendor/sirius/ui/dist/sirius.js', $root . '/fixture-ui.js');
 
     $loader->addPsr4('App\\', $root . '/app', true);
 
     $app = bootCrudFixture($root);
-    $app->register(SiriusLaravelBuilderServiceProvider::class);
+    $app->register(SiriusCruddyServiceProvider::class);
     foreach (['pages', 'dialogs', 'subset'] as $layout) {
         $wizard = new CommandTester($app->make(Kernel::class)->all()['make:crud']);
         $subset = $layout === 'subset';

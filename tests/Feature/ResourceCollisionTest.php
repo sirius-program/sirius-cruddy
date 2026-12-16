@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-use Sirius\LaravelBuilder\Definitions\ArtifactDefinition;
-use Sirius\LaravelBuilder\Definitions\ArtifactKind;
-use Sirius\LaravelBuilder\Definitions\ModelDefinition;
-use Sirius\LaravelBuilder\Discovery\ResourceCollisionDetector;
-use Sirius\LaravelBuilder\Support\ResourceNamer;
+use Sirius\Cruddy\Definitions\ArtifactDefinition;
+use Sirius\Cruddy\Definitions\ArtifactKind;
+use Sirius\Cruddy\Definitions\ModelDefinition;
+use Sirius\Cruddy\Discovery\ResourceCollisionDetector;
+use Sirius\Cruddy\Support\ResourceNamer;
 use Tests\Fixtures\Discovery\Models\Admin\Category;
 
 it('detects normalized resource collisions and keeps distinct nested names separate', function (): void {

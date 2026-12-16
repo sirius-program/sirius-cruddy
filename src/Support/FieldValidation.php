@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Support;
+namespace Sirius\Cruddy\Support;
 
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
-use Sirius\LaravelBuilder\Definitions\FieldPlan;
-use Sirius\LaravelBuilder\Definitions\FieldType;
-use Sirius\LaravelBuilder\Definitions\ValidationDefinition;
-use Sirius\LaravelBuilder\Inference\ValueNormalizer;
+use Sirius\Cruddy\Definitions\FieldPlan;
+use Sirius\Cruddy\Definitions\FieldType;
+use Sirius\Cruddy\Definitions\ValidationDefinition;
+use Sirius\Cruddy\Inference\ValueNormalizer;
 use Sirius\Ui\Rules\PhoneNumber;
 
 final class FieldValidation

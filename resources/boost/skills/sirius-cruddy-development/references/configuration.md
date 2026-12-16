@@ -1,6 +1,6 @@
 # Author a version 1 import
 
-Use the installed `resources/crud-v1.schema.json` in `vendor/sirius/laravel-builder` as the structure contract. Encode valid JSON using a serializer. Include every required key, even nullable keys. The inspection response itself is not an import.
+Use the installed `resources/crud-v1.schema.json` in `vendor/sirius/cruddy` as the structure contract. Encode valid JSON using a serializer. Include every required key, even nullable keys. The inspection response itself is not an import.
 
 - Set `version` to 1. Copy `model`, `table` and the entire `schema` hash unchanged. Use the class name with normal JSON backslash escaping.
 - Copy `defaults.resource`, `layout`, `operations`, `routes`, `policy` and `browser` to top-level keys, adapting them to the request. Do not include a `defaults` wrapper. The wizard starts with Pages, available writes, authentication and policy enforcement enabled, browser generation off. Keep configured route prefixes. Recalculate route names and paths if renaming a resource.

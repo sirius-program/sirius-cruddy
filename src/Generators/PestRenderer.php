@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Generators;
+namespace Sirius\Cruddy\Generators;
 
 use Illuminate\Support\Str;
-use Sirius\LaravelBuilder\Definitions\FieldPlan;
-use Sirius\LaravelBuilder\Definitions\FieldType;
-use Sirius\LaravelBuilder\Definitions\Layout;
-use Sirius\LaravelBuilder\Definitions\Operation;
-use Sirius\LaravelBuilder\Definitions\ResourceDefinition;
-use Sirius\LaravelBuilder\Support\ResourceNamer;
+use Sirius\Cruddy\Definitions\FieldPlan;
+use Sirius\Cruddy\Definitions\FieldType;
+use Sirius\Cruddy\Definitions\Layout;
+use Sirius\Cruddy\Definitions\Operation;
+use Sirius\Cruddy\Definitions\ResourceDefinition;
+use Sirius\Cruddy\Support\ResourceNamer;
 
 final readonly class PestRenderer
 {

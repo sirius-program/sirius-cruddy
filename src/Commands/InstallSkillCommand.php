@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Commands;
+namespace Sirius\Cruddy\Commands;
 
 use Illuminate\Console\Command;
 use RuntimeException;
-use Sirius\LaravelBuilder\Support\SkillInstaller;
+use Sirius\Cruddy\Support\SkillInstaller;
 
 final class InstallSkillCommand extends Command
 {
-    protected $signature = 'sirius-builder:skills:install {--agent=* : Explicit target: codex or claude-code} {--dry-run : Preview without writing files}';
+    protected $signature = 'sirius-cruddy:skills:install {--agent=* : Explicit target: codex or claude-code} {--dry-run : Preview without writing files}';
 
-    protected $description = 'Install or update the bundled Sirius Laravel Builder skill in selected project-local agents';
+    protected $description = 'Install or update the bundled Sirius Cruddy skill in selected project-local agents';
 
     public function handle(SkillInstaller $installer): int
     {
@@ -39,7 +39,7 @@ final class InstallSkillCommand extends Command
                     $rows[] = [$change['action'], $path];
                 }
 
-                $rows[] = ['track ownership', '.sirius-builder-skill.json'];
+                $rows[] = ['track ownership', '.sirius-cruddy-skill.json'];
                 $this->table(['Change', 'File'], $rows);
                 $plans[] = $plan;
             }
@@ -64,7 +64,7 @@ final class InstallSkillCommand extends Command
                 $installer->apply($plan, $replace);
             }
 
-            $this->info('Sirius Laravel Builder skill installed. Start a new agent session to discover the updated skill.');
+            $this->info('Sirius Cruddy skill installed. Start a new agent session to discover the updated skill.');
 
             return self::SUCCESS;
         } catch (RuntimeException $exception) {

@@ -12,7 +12,7 @@ it('rejects deliberate architectural violations', function (string $layer, strin
     'definition database dependency'     => ['Definitions', 'use Illuminate\Support\Facades\DB; DB::select("select 1");', true],
     'inference filesystem dependency'    => ['Inference', 'file_get_contents("schema.json");', true],
     'pure service locator'               => ['Definitions', 'app("db");', true],
-    'definition delegates filesystem IO' => ['Definitions', 'new \\Sirius\\LaravelBuilder\\Discovery\\ClassDiscovery($files);', true],
+    'definition delegates filesystem IO' => ['Definitions', 'new \\Sirius\\Cruddy\\Discovery\\ClassDiscovery($files);', true],
     'package consumer coupling'          => ['Generators', 'new \App\Models\Category;', true],
     'command bypasses schema layer'      => ['Commands', '\Illuminate\Support\Facades\DB::select("select 1");', true],
     'command writes files directly'      => ['Commands', 'file_put_contents("web.php", "");', true],

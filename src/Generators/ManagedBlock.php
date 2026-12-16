@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Generators;
+namespace Sirius\Cruddy\Generators;
 
 use RuntimeException;
 
@@ -22,8 +22,8 @@ final readonly class ManagedBlock
 
     public function __construct(string $source, string $owner)
     {
-        $this->begin = '// sirius-builder begin ' . $owner . ' ';
-        $this->end = '// sirius-builder end ' . $owner;
+        $this->begin = '// sirius-cruddy begin ' . $owner . ' ';
+        $this->end = '// sirius-cruddy end ' . $owner;
         $this->newline = str_contains($source, "\r\n") ? "\r\n" : "\n";
 
         $start = $finish = null;

@@ -14,7 +14,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
-use Sirius\LaravelBuilder\Commands\MakeCrudCommand;
+use Sirius\Cruddy\Commands\MakeCrudCommand;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Process\Process;
 
@@ -33,15 +33,15 @@ config([
 
 if ($argv[1] === 'publish') {
     $kernel = $app->make(Kernel::class);
-    foreach (['sirius-builder-config', 'sirius-builder-stubs'] as $tag) {
+    foreach (['sirius-cruddy-config', 'sirius-cruddy-stubs'] as $tag) {
         if ($kernel->call('vendor:publish', ['--tag' => $tag]) !== 0) {
             throw new RuntimeException($kernel->output());
         }
     }
-    $config = require config_path('sirius-builder.php');
+    $config = require config_path('sirius-cruddy.php');
     $config['tests']['namespace'] = 'ReleaseCrud';
-    file_put_contents(config_path('sirius-builder.php'), '<?php return ' . var_export($config, true) . ';');
-    file_put_contents(base_path('stubs/sirius-builder/displays-fields.stub'), "\n// Release stub override\n", FILE_APPEND);
+    file_put_contents(config_path('sirius-cruddy.php'), '<?php return ' . var_export($config, true) . ';');
+    file_put_contents(base_path('stubs/sirius-cruddy/displays-fields.stub'), "\n// Release stub override\n", FILE_APPEND);
     if ($kernel->call('sirius:skills:install', ['--agent' => ['codex'], '--no-interaction' => true]) !== 0
         || !is_file(base_path('.agents/skills/sirius-ui-development/SKILL.md'))) {
         throw new RuntimeException('Sirius UI skill installation failed.');
@@ -54,14 +54,14 @@ if ($argv[1] === 'publish') {
     }
 
     $install = ['--agent' => ['codex', 'claude-code'], '--no-interaction' => true];
-    if ($kernel->call('sirius-builder:skills:install', $install) !== 0) {
+    if ($kernel->call('sirius-cruddy:skills:install', $install) !== 0) {
         throw new RuntimeException($kernel->output());
     }
 
     foreach (['.agents', '.claude'] as $agent) {
-        $path = base_path($agent . '/skills/sirius-laravel-builder-development');
+        $path = base_path($agent . '/skills/sirius-cruddy-development');
         if (!is_file($path . '/SKILL.md') || !is_file($path . '/references/configuration.md')) {
-            throw new RuntimeException('Missing Builder skill in the release archive.');
+            throw new RuntimeException('Missing Cruddy skill in the release archive.');
         }
     }
 
@@ -87,7 +87,7 @@ if ($argv[1] === 'generate') {
 
     if (in_array('--release', $argv, true)) {
         $kernel = app(Kernel::class);
-        if ($kernel->call('sirius-builder:inspect', ['--model' => Product::class, '--json' => true]) !== 0) {
+        if ($kernel->call('sirius-cruddy:inspect', ['--model' => Product::class, '--json' => true]) !== 0) {
             throw new RuntimeException($kernel->output());
         }
 
@@ -171,7 +171,7 @@ if (in_array('--release', $argv, true) && (!$app->configurationIsCached() || !$a
 }
 
 if (class_exists(MakeCrudCommand::class) || isset(app(Kernel::class)->all()['make:crud'])) {
-    throw new RuntimeException('Builder is present in the production application.');
+    throw new RuntimeException('Cruddy is present in the production application.');
 }
 
 try {

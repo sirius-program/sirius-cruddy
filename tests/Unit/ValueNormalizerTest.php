@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use Sirius\LaravelBuilder\Definitions\FieldType;
-use Sirius\LaravelBuilder\Inference\FieldPlanner;
-use Sirius\LaravelBuilder\Inference\NumberNormalizer;
-use Sirius\LaravelBuilder\Inference\ValueNormalizer;
+use Sirius\Cruddy\Definitions\FieldType;
+use Sirius\Cruddy\Inference\FieldPlanner;
+use Sirius\Cruddy\Inference\NumberNormalizer;
+use Sirius\Cruddy\Inference\ValueNormalizer;
 use Tests\Support\FieldFixtures;
 
 it('preserves exact decimal strings and pads only missing decimal places', function (): void {

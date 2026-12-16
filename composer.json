@@ -1,13 +1,13 @@
 {
-    "name": "sirius/laravel-builder",
-    "description": "Action-based Livewire CRUD scaffolding for Laravel using Sirius UI.",
+    "name": "sirius/cruddy",
+    "description": "Sirius Cruddy generates action-based Livewire CRUD resources for Laravel using Sirius UI.",
     "type": "library",
     "license": "MIT",
-    "homepage": "https://github.com/sirius-program/sirius-laravel-builder",
+    "homepage": "https://github.com/sirius-program/sirius-cruddy",
     "support": {
-        "docs": "https://github.com/sirius-program/sirius-laravel-builder-docs#readme",
-        "issues": "https://github.com/sirius-program/sirius-laravel-builder/issues",
-        "source": "https://github.com/sirius-program/sirius-laravel-builder"
+        "docs": "https://github.com/sirius-program/sirius-cruddy-docs",
+        "issues": "https://github.com/sirius-program/sirius-cruddy/issues",
+        "source": "https://github.com/sirius-program/sirius-cruddy"
     },
     "keywords": [
         "blade",
@@ -47,7 +47,7 @@
         "rector/rector": "^2.8"
     },
     "autoload": {
-        "psr-4": { "Sirius\\LaravelBuilder\\": "src/" }
+        "psr-4": { "Sirius\\Cruddy\\": "src/" }
     },
     "autoload-dev": {
         "psr-4": {
@@ -60,7 +60,7 @@
     },
     "extra": {
         "laravel": {
-            "providers": ["Sirius\\LaravelBuilder\\SiriusLaravelBuilderServiceProvider"]
+            "providers": ["Sirius\\Cruddy\\SiriusCruddyServiceProvider"]
         }
     },
     "scripts": {

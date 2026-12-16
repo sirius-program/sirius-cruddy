@@ -2,18 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Generators;
+namespace Sirius\Cruddy\Generators;
 
 use Diglactic\Breadcrumbs\Manager;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 use RuntimeException;
-use Sirius\LaravelBuilder\Definitions\FieldType;
-use Sirius\LaravelBuilder\Definitions\Layout;
-use Sirius\LaravelBuilder\Definitions\Operation;
-use Sirius\LaravelBuilder\Definitions\ResourceDefinition;
-use Sirius\LaravelBuilder\Support\ResourceNamer;
+use Sirius\Cruddy\Definitions\FieldType;
+use Sirius\Cruddy\Definitions\Layout;
+use Sirius\Cruddy\Definitions\Operation;
+use Sirius\Cruddy\Definitions\ResourceDefinition;
+use Sirius\Cruddy\Support\ResourceNamer;
 
 final readonly class ResourceArtifacts
 {
@@ -65,7 +65,7 @@ final readonly class ResourceArtifacts
 
         $routes = $crumbs = [];
         $literal = var_export($owner, true);
-        $routePath = str_replace('\\', '/', config('sirius-builder.paths.routes'));
+        $routePath = str_replace('\\', '/', config('sirius-cruddy.paths.routes'));
         $source = $manifest->read($routePath) ?? throw new RuntimeException('Missing route file: ' . $routePath);
         $web = new ManagedBlock($source, $owner);
         $crumbPath = $resource->breadcrumbTarget;
@@ -114,7 +114,7 @@ final readonly class ResourceArtifacts
             if ($manifest->read($file) === null) {
                 $manifest->add($file, $this->stubs->render($stub, $stub === 'yes-no' ? ['namespace' => config('sirius-ui.namespace.blade', 'sirius')] : []), null);
             } else {
-                $manifest->warnings[] = __('Using the existing :file. Publish the sirius-builder-stubs tag and compare :stub before merging changes.', [
+                $manifest->warnings[] = __('Using the existing :file. Publish the sirius-cruddy-stubs tag and compare :stub before merging changes.', [
                     'file' => $file,
                     'stub' => $stub . '.stub',
                 ]);
@@ -310,7 +310,7 @@ final readonly class ResourceArtifacts
             $sample = str_replace('{}', '42', $pattern);
 
             foreach (Route::getRoutes()->getRoutes() as $existing) {
-                if (($existing->getAction()['sirius_builder'] ?? null) === $owner && str_contains($web->previous, '\\' . explode('@', $existing->getActionName())[0] . '::class')) {
+                if (($existing->getAction()['sirius_cruddy'] ?? null) === $owner && str_contains($web->previous, '\\' . explode('@', $existing->getActionName())[0] . '::class')) {
                     continue;
                 }
 
@@ -392,7 +392,7 @@ final readonly class ResourceArtifacts
             $this->file($manifest, $testPath, $tests->render($namespace, !$feature));
         }
 
-        $group = '\Illuminate\Support\Facades\Route::group([' . "'sirius_builder' => " . $literal . ", 'middleware' => " . var_export($id->routes->middleware, true) . "], static function (): void {\n" . implode("\n", $routes) . "\n});";
+        $group = '\Illuminate\Support\Facades\Route::group([' . "'sirius_cruddy' => " . $literal . ", 'middleware' => " . var_export($id->routes->middleware, true) . "], static function (): void {\n" . implode("\n", $routes) . "\n});";
         $manifest->add($routePath, $web->replace($group), $source, true);
 
         if (isset($crumbBlock)) {

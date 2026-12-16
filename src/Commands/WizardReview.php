@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Commands;
+namespace Sirius\Cruddy\Commands;
 
-use Sirius\LaravelBuilder\Definitions\ResourceDefinition;
-use Sirius\LaravelBuilder\Definitions\TableDefinition;
-use Sirius\LaravelBuilder\Generators\ArtifactManifest;
-use Sirius\LaravelBuilder\Inference\FieldPlanner;
+use Sirius\Cruddy\Definitions\ResourceDefinition;
+use Sirius\Cruddy\Definitions\TableDefinition;
+use Sirius\Cruddy\Generators\ArtifactManifest;
+use Sirius\Cruddy\Inference\FieldPlanner;
 use Symfony\Component\Console\Formatter\OutputFormatter;
 use Symfony\Component\Console\Output\OutputInterface;
 

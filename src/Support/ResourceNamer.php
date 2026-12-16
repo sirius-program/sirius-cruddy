@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Support;
+namespace Sirius\Cruddy\Support;
 
 use Illuminate\Support\Str;
 use InvalidArgumentException;
-use Sirius\LaravelBuilder\Definitions\ModelDefinition;
-use Sirius\LaravelBuilder\Definitions\ResourceIdentity;
-use Sirius\LaravelBuilder\Definitions\RouteDefinition;
+use Sirius\Cruddy\Definitions\ModelDefinition;
+use Sirius\Cruddy\Definitions\ResourceIdentity;
+use Sirius\Cruddy\Definitions\RouteDefinition;
 
 final readonly class ResourceNamer
 {

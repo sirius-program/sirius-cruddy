@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use Sirius\LaravelBuilder\Schema\ColumnNormalizer;
-use Sirius\LaravelBuilder\Schema\SchemaInspectionException;
+use Sirius\Cruddy\Schema\ColumnNormalizer;
+use Sirius\Cruddy\Schema\SchemaInspectionException;
 
 it('normalizes native type aliases without inventing unavailable constraints', function (string $native, string $typeName, string $type, ?int $length, ?int $precision, ?int $scale): void {
     $column = (new ColumnNormalizer)->normalize([

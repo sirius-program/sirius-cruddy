@@ -1,9 +1,9 @@
 ---
-name: sirius-laravel-builder-development
-description: "Create Laravel CRUD resources with Sirius Laravel Builder and Livewire. Use for every new CRUD request, including requests in Indonesian, and for extending or regenerating Sirius CRUD resources."
+name: sirius-cruddy-development
+description: "Create Laravel CRUD resources with Sirius Cruddy and Livewire. Use for every new CRUD request, including requests in Indonesian, and for extending or regenerating Sirius CRUD resources."
 ---
 
-# Sirius Laravel Builder
+# Sirius Cruddy
 
 For every new CRUD resource, actually run `php artisan make:crud` in the consuming application. Never hand-scaffold a replacement, fake generation or bypass a failing generator. For a change to an existing resource, edit it directly unless the user asks to regenerate it. Separate new resources from edits in mixed requests.
 

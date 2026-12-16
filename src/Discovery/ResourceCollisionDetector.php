@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Sirius\LaravelBuilder\Discovery;
+namespace Sirius\Cruddy\Discovery;
 
 use Illuminate\Filesystem\Filesystem;
 use InvalidArgumentException;
-use Sirius\LaravelBuilder\Definitions\ArtifactDefinition;
-use Sirius\LaravelBuilder\Definitions\ResourceIdentity;
+use Sirius\Cruddy\Definitions\ArtifactDefinition;
+use Sirius\Cruddy\Definitions\ResourceIdentity;
 
 final readonly class ResourceCollisionDetector
 {

@@ -10,16 +10,16 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Livewire\Livewire;
-use Sirius\LaravelBuilder\Definitions\FieldType;
-use Sirius\LaravelBuilder\Definitions\Layout;
-use Sirius\LaravelBuilder\Definitions\ModelDefinition;
-use Sirius\LaravelBuilder\Definitions\OperationSelection;
-use Sirius\LaravelBuilder\Definitions\ResourceDefinition;
-use Sirius\LaravelBuilder\Generators\ArtifactWriter;
-use Sirius\LaravelBuilder\Generators\ResourceArtifacts;
-use Sirius\LaravelBuilder\Inference\FieldPlanner;
-use Sirius\LaravelBuilder\Schema\SchemaInspector;
-use Sirius\LaravelBuilder\Support\ResourceNamer;
+use Sirius\Cruddy\Definitions\FieldType;
+use Sirius\Cruddy\Definitions\Layout;
+use Sirius\Cruddy\Definitions\ModelDefinition;
+use Sirius\Cruddy\Definitions\OperationSelection;
+use Sirius\Cruddy\Definitions\ResourceDefinition;
+use Sirius\Cruddy\Generators\ArtifactWriter;
+use Sirius\Cruddy\Generators\ResourceArtifacts;
+use Sirius\Cruddy\Inference\FieldPlanner;
+use Sirius\Cruddy\Schema\SchemaInspector;
+use Sirius\Cruddy\Support\ResourceNamer;
 use Tests\Fixtures\ListedEntry;
 
 it('loads scoped index and detail without generating any mutations', function (Layout $layout): void {
