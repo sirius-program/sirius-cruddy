@@ -5,11 +5,11 @@ Use the application's PHP executable, container or Sail wrapper from its root. I
 Install only missing compatible packages within the task's authorization. Respect configured path repositories for local development.
 
 ```sh
+composer require sirius/ui sirius/utils
 composer require --dev sirius/cruddy
-composer require sirius/ui
 ```
 
-Cruddy belongs in require-dev. Keep Sirius UI, Livewire and any required runtime packages (including HTML Purifier for rich text) available in production. Check layouts, asset imports and existing test tooling. Prefer the project's existing setup.
+Cruddy belongs in require-dev. Require both `sirius/ui` and `sirius/utils` directly in the application's `require` section. Enable intl, mbstring and openssl. Keep Livewire and any required runtime packages (including HTML Purifier for rich text) available in production. Check layouts, asset imports and existing test tooling. Prefer the project's existing setup.
 
 ## Model and schema
 

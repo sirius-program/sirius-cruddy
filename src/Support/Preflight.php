@@ -10,6 +10,7 @@ use Illuminate\Filesystem\Filesystem;
 use Livewire\Component;
 use Sirius\Cruddy\Schema\ConnectionCheck;
 use Sirius\Ui\SiriusUiServiceProvider;
+use Sirius\Utils\Sirius;
 
 class Preflight
 {
@@ -23,8 +24,17 @@ class Preflight
     /** @return list<string> */
     public function errors(): array
     {
-        $errors = [];
-        foreach ([Component::class => 'livewire/livewire:^4.0', SiriusUiServiceProvider::class => 'sirius/ui:^0.1.2'] as $class => $package) {
+        try {
+            $errors = ProjectDependencies::read()->blockers();
+        } catch (\JsonException) {
+            $errors = ['Invalid Composer metadata. Check composer.json and composer.lock.'];
+        }
+
+        foreach ([
+            Component::class               => 'livewire/livewire:^4.0',
+            SiriusUiServiceProvider::class => 'sirius/ui:^0.1.4',
+            Sirius::class                  => 'sirius/utils:^2.0',
+        ] as $class => $package) {
             if (!$this->dependencyAvailable($class)) {
                 $errors[] = 'Missing dependency: install ' . $package . ' with Composer.';
             }

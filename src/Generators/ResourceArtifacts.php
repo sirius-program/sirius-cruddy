@@ -13,6 +13,7 @@ use Sirius\Cruddy\Definitions\FieldType;
 use Sirius\Cruddy\Definitions\Layout;
 use Sirius\Cruddy\Definitions\Operation;
 use Sirius\Cruddy\Definitions\ResourceDefinition;
+use Sirius\Cruddy\Support\ProjectDependencies;
 use Sirius\Cruddy\Support\ResourceNamer;
 
 final readonly class ResourceArtifacts
@@ -121,7 +122,7 @@ final readonly class ResourceArtifacts
             }
         }
 
-        $this->file($manifest, 'app/Livewire/' . $path . '/ResourceTable.php', $read->table($this->stubs));
+        $this->file($manifest, 'app/Livewire/' . $path . '/ResourceTable.php', $read->table($this->stubs, $routeKey));
         if ($read->mutations() !== []) {
             $actions = [];
             foreach ($read->mutations() as $ability => $action) {
@@ -404,7 +405,7 @@ final readonly class ResourceArtifacts
 
     private function checkDependencies(ArtifactManifest $manifest, ResourceDefinition $resource, bool $browser): void
     {
-        $required = ['sirius/ui'];
+        $required = [];
 
         foreach ($resource->fieldPlans as $plan) {
             if ($plan->field->type === FieldType::Richtext) {
@@ -417,17 +418,8 @@ final readonly class ResourceArtifacts
             $required[] = 'diglactic/laravel-breadcrumbs';
         }
 
-        $composerPath = base_path('composer.json');
-        $composer = is_file($composerPath) ? json_decode((string) file_get_contents($composerPath), true, flags: JSON_THROW_ON_ERROR) : [];
-        $installed = array_keys(($composer['require-dev'] ?? []) + ($composer['require'] ?? []));
-        $production = array_keys($composer['require'] ?? []);
-        $lockPath = base_path('composer.lock');
-
-        if (is_file($lockPath)) {
-            $lock = json_decode((string) file_get_contents($lockPath), true, flags: JSON_THROW_ON_ERROR);
-            $installed = array_column([...($lock['packages'] ?? []), ...($lock['packages-dev'] ?? [])], 'name');
-            $production = array_column($lock['packages'], 'name');
-        }
+        $dependencies = ProjectDependencies::read();
+        $installed = $dependencies->installed;
 
         if (!in_array('pestphp/pest', $installed, true) || !is_file(base_path('tests/Pest.php'))) {
             $manifest->warnings[] = __('Set up Pest and bind the Laravel test case in tests/Pest.php before running generated tests.');
@@ -445,9 +437,7 @@ final readonly class ResourceArtifacts
         }
         $manifest->warnings[] = __('Review crudInput and crudFixture in generated tests for domain rules, omitted required columns and tenant access.');
 
-        foreach (array_diff($required, $production) as $package) {
-            $manifest->blockers[] = __('Install the production dependency before generating: composer require :package', ['package' => $package]);
-        }
+        $manifest->blockers = [...$manifest->blockers, ...$dependencies->blockers($required)];
     }
 
     private function file(ArtifactManifest $manifest, string $path, string $content): void

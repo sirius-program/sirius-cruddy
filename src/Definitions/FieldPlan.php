@@ -10,7 +10,7 @@ final readonly class FieldPlan
      * @param  list<array{value: string, label: string}>  $options
      * @param  list<string>  $warnings
      */
-    public function __construct(public ColumnDefinition $column, public FieldDefinition $field, public ValidationDefinition $validation, public ?FieldDefinition $confirmation = null, public array $options = [], public ?string $cast = null, public array $warnings = [], public string $driver = 'unknown') {}
+    public function __construct(public ColumnDefinition $column, public FieldDefinition $field, public ValidationDefinition $validation, public ?FieldDefinition $confirmation = null, public array $options = [], public ?string $cast = null, public array $warnings = [], public string $driver = 'unknown', public bool $identifier = false) {}
 
     public function usesJson(): bool
     {
@@ -21,6 +21,6 @@ final readonly class FieldPlan
     {
         $field = new FieldDefinition($this->field->column, $this->field->label, $this->field->type, $validation->rules(false), $this->field->writable, $this->field->endpoint, $this->field->enum, $this->field->control);
 
-        return new self($this->column, $field, $validation, $this->confirmation, $this->options, $this->cast, $this->warnings, $this->driver);
+        return new self($this->column, $field, $validation, $this->confirmation, $this->options, $this->cast, $this->warnings, $this->driver, $this->identifier);
     }
 }

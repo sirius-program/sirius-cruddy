@@ -87,12 +87,12 @@ it('executes generated actions with scoped keys, policy decisions and validated 
 
     file_put_contents(base_path('composer.lock'), json_encode([
         'packages'     => [],
-        'packages-dev' => [['name' => 'sirius/ui'], ['name' => 'ezyang/htmlpurifier']],
+        'packages-dev' => [['name' => 'sirius/ui'], ['name' => 'sirius/utils'], ['name' => 'ezyang/htmlpurifier']],
     ], JSON_THROW_ON_ERROR));
 
     try {
         $blocked = $generator->plan($resource, 'entry_key', true, false);
-        expect(implode(' ', $blocked->blockers))->toContain('composer require sirius/ui', 'composer require ezyang/htmlpurifier');
+        expect(implode(' ', $blocked->blockers))->toContain('composer require sirius/ui', 'composer require sirius/utils', 'composer require ezyang/htmlpurifier');
         expect(fn () => (new ArtifactWriter)->apply($blocked))->toThrow(RuntimeException::class);
     } finally {
         unlink(base_path('composer.lock'));

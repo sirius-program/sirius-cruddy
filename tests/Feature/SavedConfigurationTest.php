@@ -176,7 +176,7 @@ it('accepts the Artisan noninteractive flag and lets interactive users decline i
 it('blocks imports when production dependencies disappear', function (): void {
     exportWizardConfiguration();
     file_put_contents(base_path('composer.lock'), '{"packages":[]}');
-    expect(importWizardConfiguration(['--export' => 'copy.json'], 1))->toContain('composer require sirius/ui')
+    expect(importWizardConfiguration(['--export' => 'copy.json'], 1))->toContain('composer require sirius/ui', 'composer require sirius/utils')
         ->and(file_exists(base_path('copy.json')))->toBeFalse();
 });
 

@@ -41,7 +41,10 @@ Sirius Cruddy turns an existing Eloquent model and its database table into an ed
 | Laravel 12 | 12.61.1 | `^12.61.1` |
 | Laravel 13 | 13.12.0 | `^13.12.0` |
 | Livewire | 4.0 | `^4.0` |
-| Sirius UI | 0.1.2 | `^0.1.2` |
+| Sirius UI | 0.1.4 | `^0.1.4` |
+| Sirius Utils | 2.0 | `^2.0` |
+
+Enable the PHP extensions `intl`, `mbstring`, and `openssl`.
 
 ## Getting Started
 
@@ -51,10 +54,10 @@ Every resource includes a list and a detail view. Add create, update, and delete
 
 ### Installation
 
-Install Sirius UI as a runtime dependency and Cruddy as a development dependency.
+Your application must list both Sirius UI and Sirius Utils in `require`. Keep Cruddy in `require-dev`.
 
 ```bash
-composer require sirius/ui
+composer require sirius/ui sirius/utils
 composer require --dev sirius/cruddy
 ```
 
@@ -124,6 +127,8 @@ Scaffolded policies deny access by default. Implement `viewAny` and `view` for r
 
 Choose **Pages** for separate URLs or **Dialogs** to keep forms and details on the list page. Customize columns, filters, and bulk actions in `ResourceTable`.
 
+`DisplaysFields` formats numbers and infers currency from the active locale in tables and details. Use a regional locale such as `id_ID` for IDR. Formatting never converts the stored amount.
+
 ### Shared traits
 
 Edit a trait in `app/Traits` to change behavior across resources, or override a single method in one component to customize only that screen.
@@ -140,7 +145,7 @@ Adapt the generated fixtures to your application and use an isolated test databa
 
 ### Deployment
 
-Commit the generated files and deploy with `composer install --no-dev`. Keep Sirius UI in production, along with HTML Purifier for rich text or Laravel Breadcrumbs for generated breadcrumbs.
+Commit the generated files and deploy with `composer install --no-dev`. Keep Sirius UI and Sirius Utils in production, along with HTML Purifier for rich text or Laravel Breadcrumbs for generated breadcrumbs.
 
 ### Troubleshooting
 

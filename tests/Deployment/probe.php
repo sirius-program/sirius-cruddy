@@ -8,6 +8,7 @@ use App\Actions\Product\DeleteAction;
 use App\Actions\Product\RestoreAction;
 use App\Actions\Product\UpdateAction;
 use App\Models\Product;
+use App\Traits\DisplaysFields;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Filesystem\Filesystem;
@@ -173,6 +174,20 @@ if (in_array('--release', $argv, true) && (!$app->configurationIsCached() || !$a
 if (class_exists(MakeCrudCommand::class) || isset(app(Kernel::class)->all()['make:crud'])) {
     throw new RuntimeException('Cruddy is present in the production application.');
 }
+
+$display = new class
+{
+    use DisplaysFields {
+        displayValue as public formatValue;
+    }
+};
+
+app()->setLocale('en_US');
+if ($display->formatValue('1234.560', ['type' => 'currency', 'scale' => 3]) !== '$1,234.560') {
+    throw new RuntimeException('Generated currency formatting failed without development packages.');
+}
+
+app()->setLocale('en');
 
 try {
     (new CreateAction)->handle([]);

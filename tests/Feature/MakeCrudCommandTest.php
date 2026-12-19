@@ -19,6 +19,17 @@ it('checks prerequisites without writing files or executing record queries', fun
     expect(DB::getQueryLog())->toBe([]);
 });
 
+it('requires a direct production dependency even when the package is autoloadable', function (string $package): void {
+    $manifest = json_decode(file_get_contents(base_path('composer.json')), true, flags: JSON_THROW_ON_ERROR);
+    $manifest['require-dev'][$package] = $manifest['require'][$package];
+    unset($manifest['require'][$package]);
+    file_put_contents(base_path('composer.json'), json_encode($manifest, JSON_THROW_ON_ERROR));
+    file_put_contents(base_path('composer.lock'), '{"packages":[{"name":"sirius/ui"},{"name":"sirius/utils"}]}');
+
+    $this->artisan('make:crud --check')->expectsOutputToContain('composer require ' . $package)->assertFailed();
+    $this->artisan('make:crud')->expectsOutputToContain('composer require ' . $package)->assertFailed();
+})->with(['sirius/ui', 'sirius/utils']);
+
 it('loads package defaults and respects application configuration overrides', function (): void {
     expect(config('sirius-cruddy.paths.models'))->toBe('app/Models')
         ->and(config('sirius-cruddy.paths.stubs'))->toBe('stubs/sirius-cruddy')
@@ -92,7 +103,7 @@ it('reports missing dependencies', function (): void {
         }
     });
 
-    $this->artisan('make:crud --check')->expectsOutputToContain('Missing dependency')->assertFailed();
+    $this->artisan('make:crud --check')->expectsOutputToContain('sirius/utils:^2.0')->assertFailed();
 });
 
 it('publishes configuration and preserves an existing customized file', function (): void {

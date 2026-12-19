@@ -33,6 +33,8 @@ it('loads scoped index and detail without generating any mutations', function (L
         $table->string('secret');
         $table->string('password');
         $table->decimal('price', 8, 2);
+        $table->integer('balance');
+        $table->integer('supplier_id');
         $table->boolean('listed');
         $table->date('opened')->nullable();
         $table->boolean('enabled')->default(false);
@@ -57,6 +59,8 @@ it('loads scoped index and detail without generating any mutations', function (L
             'enabled'                                                    => FieldType::Boolean,
             'password'                                                   => FieldType::Password,
             'price'                                                      => FieldType::Number,
+            'balance'                                                    => FieldType::Currency,
+            'supplier_id'                                                => FieldType::Number,
             default                                                      => null,
         };
 
@@ -164,7 +168,9 @@ PHP));
             'internal'     => 'internal-value',
             'secret'       => 'hash-value',
             'password'     => 'password-value',
-            'price'        => '19.90',
+            'price'        => '1234.90',
+            'balance'      => 54321,
+            'supplier_id'  => 98765,
             'listed'       => $i !== 14,
             'opens_at'     => sprintf('08:%02d:30', $i),
             'published_at' => sprintf('2026-01-01 12:%02d:00', $i),
@@ -175,7 +181,11 @@ PHP));
         ]);
     }
 
+    app()->setLocale('en_US');
+    config()->set('sirius-utils.currency', 'JPY');
     $component = Livewire::test($table)->assertSee('Product 01')->assertDontSee('Product 11')
+        ->assertSee('1,234.90')->assertSee('$54,321')->assertDontSee('$54,321.00')
+        ->assertSee('98765')->assertDontSee('98,765')->assertSee('08:01:30')
         ->assertSee('source number')->assertSee('source actions')->assertDontSee('internal-value')->assertDontSee('hash-value')->assertDontSee('password-value');
 
     $rowNumbers = static function (string $html): array {
@@ -199,7 +209,7 @@ PHP));
     $component->set('filters.trash', '')->assertSee('Product 13')->assertDontSee('Product 14')
         ->set('filters.field_enabled', '0')->set('filters.start_opened', '2026-01-03')->set('filters.end_opened', '2026-01-05')
         ->assertSee('Product 03')->assertSee('Product 05')->assertDontSee('Product 04')
-        ->set('filters.field_price', '19.90')->set('search', '03')->assertSee('Product 03')->assertDontSee('Product 05')
+        ->set('filters.field_price', '1234.90')->set('search', '03')->assertSee('Product 03')->assertDontSee('Product 05')
         ->call('resetFilters')->assertSet('filters.trash', '0');
 
     $component->set('search', '')->set('filters.end_opens_at', '08:03')->set('filters.start_opens_at', '08:03')
@@ -212,18 +222,19 @@ PHP));
 
     Livewire::test($table)->call('sortBy', 'internal')->assertStatus(422);
 
+    app()->setLocale('id_ID');
     if ($layout === Layout::Pages) {
         foreach (['showDetail', 'closeDetail'] as $method) {
             expect((new ReflectionMethod($identity->livewireNamespace . '\\ShowPage', $method))->isPrivate())->toBeTrue();
         }
 
         $show = $identity->routes->namePrefix . 'show';
-        $this->get(route($show, 'entry-1'))->assertOk()->assertSee('Product 01')->assertSee('19.90')->assertSee('Local override')->assertDontSee('internal-value');
+        $this->get(route($show, 'entry-1'))->assertOk()->assertSee('Product 01')->assertSee('1.234,90')->assertSee('Rp')->assertSee('54.321')->assertSee('Local override')->assertDontSee('internal-value');
         $this->get(route($show, 'entry-12'))->assertForbidden();
         $this->get(route($show, 'entry-13'))->assertOk();
         $this->get(route($show, 'entry-14'))->assertNotFound();
     } else {
-        Livewire::test($index)->call('showDetail', 13)->assertSee('Product 13')->assertSee('19.90')->call('closeDetail')->assertDontSee('Product 13');
+        Livewire::test($index)->call('showDetail', 13)->assertSee('Product 13')->assertSee('1.234,90')->assertSee('Rp')->assertSee('54.321')->call('closeDetail')->assertDontSee('Product 13');
         Livewire::test($index)->call('showDetail', 12)->assertForbidden();
         Livewire::test($index)->call('showDetail', 14)->assertStatus(404);
     }

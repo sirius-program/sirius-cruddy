@@ -26,7 +26,7 @@ final readonly class ReadRenderer
         return "__('sirius-crud." . $key . "', ['resource' => __(" . var_export($this->resourceLabel(), true) . ')])';
     }
 
-    public function table(StubRenderer $stubs): string
+    public function table(StubRenderer $stubs, string $routeKey = 'id'): string
     {
         $model = '\\' . $this->resource->model->className;
         $query = $model . '::query()';
@@ -63,7 +63,7 @@ final readonly class ReadRenderer
         return $stubs->render('table', [
             'namespace'    => $this->resource->identity->livewireNamespace,
             'model'        => $model,
-            'fields'       => $this->arrayLiteral($this->fields()),
+            'fields'       => $this->arrayLiteral($this->fields($routeKey)),
             'guard'        => $this->resource->policy->enforce ? '\Illuminate\Support\Facades\Gate::authorize(\'viewAny\', ' . $model . '::class);' : '',
             'query'        => $query,
             'members'      => implode("\n\n", $members),
@@ -73,7 +73,7 @@ final readonly class ReadRenderer
     }
 
     /** @return array<string,array<string,mixed>> */
-    private function fields(): array
+    private function fields(string $routeKey): array
     {
         $fields = [];
         foreach ($this->resource->fieldPlans as $plan) {
@@ -101,7 +101,11 @@ final readonly class ReadRenderer
                 $fields[$field->column]['options'] = array_combine($values, $values);
             }
 
-            if ($plan->column->type === 'decimal' && $plan->column->scale !== null && $plan->column->scale >= 0) {
+            if (in_array($field->type, [FieldType::Number, FieldType::Currency], true) && ($plan->identifier || $field->column === $routeKey)) {
+                $fields[$field->column]['identifier'] = true;
+            } elseif ($field->type === FieldType::Currency) {
+                $fields[$field->column]['scale'] = $plan->column->scale ?? ($plan->column->type === 'integer' ? 0 : 2);
+            } elseif ($plan->column->type === 'decimal' && $plan->column->scale !== null && $plan->column->scale >= 0) {
                 $fields[$field->column]['scale'] = $plan->column->scale;
             }
         }

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Enums\YesNo;
+use App\Traits\DisplaysFields;
 use Illuminate\Support\Facades\Blade;
 use Sirius\Cruddy\Definitions\ColumnDefinition;
 use Sirius\Cruddy\Definitions\EnumDefinition;
@@ -144,10 +145,37 @@ it('publishes a complete shared display trait independently of other stubs', fun
     $this->artisan('vendor:publish', ['--tag' => 'sirius-cruddy-display-stub', '--force' => true])->assertSuccessful();
     $trait = file_get_contents($directory . '/displays-fields.stub');
 
-    expect($trait)->toContain('namespace App\Traits;', 'trait DisplaysFields', 'BigDecimal', 'HTMLPurifier')
+    expect($trait)->toContain('namespace App\Traits;', 'trait DisplaysFields', 'Sirius::number', 'Sirius::dateTime', 'HTMLPurifier')
         ->not->toContain('%{', 'ResourceTable::');
     expect(str_replace("\r\n", "\n", $trait))->toBe((new StubRenderer)->render('displays-fields', []));
     expect(file_get_contents($directory . '/field.stub'))->toBe('custom field');
+});
+
+it('keeps exact decimal strings and wall times when formatting display values', function (): void {
+    if (!trait_exists(DisplaysFields::class)) {
+        file_put_contents(app_path('DisplaysFields.php'), (new StubRenderer)->render('displays-fields', []));
+        require app_path('DisplaysFields.php');
+    }
+
+    $display = new class
+    {
+        use DisplaysFields {
+            displayValue as public formatValue;
+        }
+    };
+
+    app()->setLocale('en');
+    config()->set('sirius-utils.fallback_currency', 'EUR');
+    $date = new DateTimeImmutable('2026-01-01 00:15:45+09:00');
+
+    expect($display->formatValue('9007199254740993.0001', ['type' => 'number', 'scale' => 4]))->toBe('9,007,199,254,740,993.0001')
+        ->and($display->formatValue('1234.567', ['type' => 'currency', 'scale' => 3]))->toBe('€1,234.567')
+        ->and($display->formatValue(0, ['type' => 'number']))->toBe('0')
+        ->and($display->formatValue(null, ['type' => 'currency']))->toBe('-')
+        ->and($display->formatValue($date, ['type' => 'date']))->toBe('2026-01-01')
+        ->and($display->formatValue($date, ['type' => 'time']))->toBe('00:15:45')
+        ->and($display->formatValue($date, ['type' => 'datetime']))->toBe('2026-01-01 00:15:45')
+        ->and($display->formatValue('09:32', ['type' => 'time']))->toBe('09:32');
 });
 
 it('renders localized boolean badges through the configured Blade namespace', function (): void {

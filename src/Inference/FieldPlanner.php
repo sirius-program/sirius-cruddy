@@ -125,7 +125,9 @@ final readonly class FieldPlanner
             }
         }
 
+        $identifier = $column->name === $table->key || $column->name === 'id' || str_ends_with($column->name, '_id');
         foreach ($table->foreignKeys as $foreignKey) {
+            $identifier = $identifier || in_array($column->name, $foreignKey->columns, true);
             if ($foreignKey->columns === [$column->name] && count($foreignKey->foreignColumns) === 1) {
                 if ($table->prefix !== '' && !str_starts_with($foreignKey->foreignTable, $table->prefix)) {
                     $warnings[] = 'Foreign table lies outside the connection prefix; configure existence validation explicitly.';
@@ -171,7 +173,7 @@ final readonly class FieldPlanner
         $field = new FieldDefinition($column->name, $label ?? $suggestion->label, $type, $validation->rules(false), $suggestion->writable, $endpoint, $enum, $control);
         $confirmation = $type === FieldType::Password ? new FieldDefinition($column->name . '_confirmation', $confirmationLabel ?? 'Confirm ' . $field->label, FieldType::Password, writable: false) : null;
 
-        return new FieldPlan($column, $field, $validation, $confirmation, $options, $cast, $warnings, $table->driver);
+        return new FieldPlan($column, $field, $validation, $confirmation, $options, $cast, $warnings, $table->driver, $identifier);
     }
 
     /**

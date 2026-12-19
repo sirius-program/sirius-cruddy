@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Traits;
 
 use Illuminate\Database\Eloquent\Model;
+use Sirius\Utils\Exceptions\InvalidInputException;
+use Sirius\Utils\Sirius;
 
 trait DisplaysFields
 {
@@ -44,11 +46,11 @@ trait DisplaysFields
         }
 
         if ($value instanceof \DateTimeInterface) {
-            return $value->format(match ($field['type']) {
+            return Sirius::dateTime($value)->format(match ($field['type']) {
                 'date'  => 'Y-m-d',
                 'time'  => 'H:i:s',
                 default => 'Y-m-d H:i:s',
-            });
+            })->toString();
         }
 
         if (is_array($value) || is_object($value)) {
@@ -59,8 +61,8 @@ trait DisplaysFields
             return self::label($value ? 'Yes' : 'No');
         }
 
-        if (isset($field['scale']) && is_numeric($value)) {
-            return (string) \Brick\Math\BigDecimal::of((string) $value)->toScale($field['scale']);
+        if (in_array($field['type'], ['number', 'currency'], true) && empty($field['identifier']) && is_numeric($value)) {
+            return self::displayNumber($value, $field);
         }
 
         if ($field['type'] === 'richtext') {
@@ -68,6 +70,28 @@ trait DisplaysFields
         }
 
         return isset($field['options'][(string) $value]) ? self::label($field['options'][(string) $value]) : (string) $value;
+    }
+
+    private static function displayNumber(int|float|string $value, array $field): string
+    {
+        $locale = app()->getLocale();
+
+        try {
+            $number = Sirius::number($value);
+            $scale = $field['scale'] ?? null;
+            if ($field['type'] === 'number') {
+                return $number->format($locale, $scale)->toString();
+            }
+
+            // Use the active locale even when the application sets a fixed Utils currency.
+            $currency = \Locale::getRegion($locale)
+                ? (new \NumberFormatter($locale, \NumberFormatter::CURRENCY))->getTextAttribute(\NumberFormatter::CURRENCY_CODE)
+                : config('sirius-utils.fallback_currency', 'USD');
+
+            return $number->toCurrency($locale, $currency, $scale)->toString();
+        } catch (InvalidInputException|\IntlException) {
+            return (string) $value;
+        }
     }
 
     private static function cleanDisplayHtml(string $html): string
